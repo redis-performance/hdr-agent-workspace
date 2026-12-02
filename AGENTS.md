@@ -15,6 +15,8 @@ that apply to all agents here; put only tool-specific notes in the tool's own fi
 Start every session by reading, in order: this file, `.workspace-memory/MEMORY.md`,
 `.workspace-memory/LIVE-STATUS.md`, and `.workspace-memory/handoff-codex.md` (current state and
 next steps). Memory is verified-when-written, not truth: re-check GitHub before acting on it.
+Not a maintainer? Read [docs/PARTICIPANTS.md](docs/PARTICIPANTS.md) instead of the memory and
+handoff files.
 
 ---
 
@@ -169,5 +171,8 @@ another agent needs: copy it here, sanitised. Commit memory with the results it 
 ## Build requirements
 
 `cmake` ≥ 3.12, `gcc` and/or `clang`, `make`, `python3` ≥ 3.10, Go toolchain for the Go port,
-`perf` for profiling (`echo -1 | sudo tee /proc/sys/kernel/perf_event_paranoid`). Pin benchmarks
-to a core (`taskset`). No secrets are needed; never store a token in the repo.
+`perf` for profiling: `scripts/run-profile.sh` runs without sudo when
+`kernel.perf_event_paranoid` is 2 or lower (`sudo sysctl kernel.perf_event_paranoid=1` on a machine
+you administer; [docs/PARTICIPANTS.md](docs/PARTICIPANTS.md) says what to record when you cannot).
+Pin benchmarks to a core (`BENCH_CPU=<cpu>`, which is `taskset -c`). No secrets are needed; never
+store a token in the repo.

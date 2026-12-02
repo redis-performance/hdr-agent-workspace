@@ -38,10 +38,14 @@ After the timed runs, never during them. Capture from the same binaries that wer
 to a core. `perf` needs counter access (`sudo sysctl kernel.perf_event_paranoid=1` or lower):
 
 ```bash
-perf record -e cycles:u -F 999 --call-graph dwarf,16384 -o run.data -- taskset -c <cpu> <binary> <args>
+perf record -e cycles:u -F 999 --call-graph dwarf,16384 -o run.data -- taskset -c <cpu> timeout -s INT 8 <binary> <args>
 perf script -i run.data > run.script      # on the host that has the binary, for symbols
 ```
 
+- `scripts/run-profile.sh` runs this capture (no sudo, `BENCH_CPU=` to pin, `PROFILE_SECONDS=` to
+  bound it) and writes the `perf script` text into `experiments/<EXP>/profile-results/`.
+- Keep the window short: dwarf call graphs copy 16 KB of stack per sample, so a whole driver run
+  is several GB while about 8 seconds gave 128 MB.
 - Optimized builds have no frame pointers, so use `--call-graph dwarf` (or `lbr` on Intel).
   A plain `-g` gives truncated stacks.
 - `top` and `top-file` print `unrooted_pct`: the share of samples whose stack was cut short.

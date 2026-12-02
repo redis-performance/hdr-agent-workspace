@@ -25,3 +25,6 @@ __pycache__/
 
 # Workspace-local developer tools
 .tools/
+
+# perf script text (large; fold it with scripts/pyroscope.py fold and keep the folded file)
+experiments/**/profile-results/*.script

@@ -10,10 +10,13 @@
 #   COMPILER=gcc|clang   (default clang on macOS, gcc elsewhere)
 #   BUILD_TYPE=...       (default RelWithDebInfo — keeps -g for perf annotate)
 #   JOBS=...             (default online logical CPU count)
+#   HDR_DIR=...          optional isolated C checkout (default workspace submodule), the same
+#                        variable run-bench.sh and run-profile.sh take. Lets a baseline and a
+#                        candidate be built side by side for interleaved runs.
 set -euo pipefail
 
 WORKSPACE="$(cd "$(dirname "$0")/.." && pwd)"
-HDR_DIR="$WORKSPACE/HdrHistogram_c"
+HDR_DIR="${HDR_DIR:-$WORKSPACE/HdrHistogram_c}"
 DEFAULT_COMPILER=gcc
 [[ "$(uname -s)" == "Darwin" ]] && DEFAULT_COMPILER=clang
 COMPILER="${COMPILER:-$DEFAULT_COMPILER}"
@@ -54,3 +57,4 @@ echo "==> Building targets (programs + tests + bench drivers)" >&2
   echo "==> (hdr_histogram_benchmark skipped — google-benchmark unavailable)" >&2
 
 echo "==> Built into $BUILD_DIR/test/" >&2
+echo "==> Correctness gate, before any timing: ctest --test-dir $BUILD_DIR --output-on-failure" >&2

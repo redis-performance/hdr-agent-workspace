@@ -23,6 +23,25 @@ packages; later starts use uv's cache.
 scripts/mcp-serve.sh check    # resolved versions and storage, without secrets
 ```
 
+## Check that your agent sees them
+
+Each server answers `tools/list` within a few seconds once uv has the packages cached:
+`cpu-perf` 13 tools, `topdown` 26, `pyroscope` 4, `topdown-shared` 10 when configured (one status
+tool when not).
+
+- **Claude Code**: `claude mcp list`, run from the repository root, lists the four project
+  servers. They read "Pending approval" until you start `claude` there once and approve them;
+  nothing is loaded before that.
+- **Codex**: after trusting the project, `/mcp` inside a session lists them. `codex mcp list`
+  shows the servers of your user configuration and may not list the project's (checked with
+  codex-cli 0.172.0).
+- **A server of the same name in your user configuration** (for example your own `cpu-perf` or
+  `topdown`) conflicts with the project's. Claude reports it under "Conflicting scopes" and may
+  start yours, at whatever version it has. Remove or rename the user-level one while you work
+  here, and record the version that actually answered (`library_status` for `cpu-perf`).
+- On a heavily loaded machine the health check can time out (30 s) although the server is fine;
+  retry before recording a failure.
+
 ## Where topdown stores runs
 
 By default, runs go to a local SQLite file (`~/.topdown/data.db`). Nothing leaves the machine.

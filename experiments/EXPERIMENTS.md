@@ -4,6 +4,11 @@ Append-only log of every HdrHistogram_c optimization experiment, accepted or rej
 One `## EXP-NNN` entry per experiment (copy `TEMPLATE.md`). `SUMMARY.md` is the status
 source of truth; keep `README.md` counts in sync.
 
+`EXP-NNN` is the maintainers' series (also `M6-NNN`, `GO-EXP-NNN`, `RUST-EXP-NNN`); take the next
+free number after checking this file and the folders beside it. Participants and outside
+contributors use `EXP-<initials>-NN` and append at the end
+([docs/PARTICIPANTS.md](../docs/PARTICIPANTS.md)).
+
 Rejections are valuable — log them and add the reason to "Known Non-Starters" in
 `.claude/program.md`.
 
