@@ -322,7 +322,7 @@ Two-step validation is mandatory before accepting any change:
 | Step | Tool | Signal |
 |------|------|--------|
 | 1 — Benchmark | `hdr_histogram_perf` / `hdr_percentile_bench` | ops/sec (write), throughput (read) |
-| 2 — Profile | `perf record -g` + `perf report` | hot symbols, % CPU, IPC, branch/cache miss |
+| 2 — Profile | `scripts/run-profile.sh` (`perf record --call-graph dwarf` + `perf report` + `perf stat`) | hot symbols, % CPU, IPC, branch/cache miss |
 
 Plus: an adversarial review (`.claude/skills/review-hdrhistogram.md`) gates every upstream PR.
 
@@ -345,9 +345,9 @@ experiments/
   token-ledger.tsv              machine-readable token cost per agent per phase
   EXP-NNN/                      one folder per experiment (bench-results / profile-results / proposals / variants)
 scripts/
-  build-bench.sh                configure + build perf/bench targets (COMPILER=gcc|clang)
-  run-bench.sh                  run write + read drivers, save timestamped output
-  run-profile.sh                perf record + report (DRIVER=write|read)
+  build-bench.sh                configure + build perf/bench targets (COMPILER=gcc|clang, HDR_DIR=other checkout)
+  run-bench.sh                  run write + read drivers pinned (BENCH_CPU), save timestamped output + SUMMARY lines
+  run-profile.sh                perf record + report, no sudo (DRIVER=write|read, PROFILE_SECONDS)
   select.sh                     selection phase: 3 proposers + chair (parallel, Opus 4.8)
   implement.sh                  implementation phase: 3 variants + best-wins (parallel, Opus 4.8)
   agent-run.sh                  agent-agnostic shim (AGENT=claude|codex|aider)
@@ -371,22 +371,49 @@ AGENTS.md                       conventions for agent loops
 
 ## Quick Start
 
+Not a maintainer (exercise participant, new team member, outside contributor)? Read
+[docs/PARTICIPANTS.md](docs/PARTICIPANTS.md) first: it walks the same loop on your own machine,
+without the benchmark fleet or the shared servers.
+
 ```bash
 git clone --recurse-submodules https://github.com/redis-performance/hdr-agent-workspace.git
 cd hdr-agent-workspace
 
-# Build the benchmark + perf drivers
+# Build the benchmark + perf drivers (about a minute)
 COMPILER=gcc scripts/build-bench.sh
 
-# Baseline (write + read)
-EXP=EXP-001 scripts/run-bench.sh
+# Correctness gate: before any timing, and again after every change
+ctest --test-dir HdrHistogram_c/build/gcc --output-on-failure
 
-# Profile the write path
-scripts/run-profile.sh
+# Baseline (write + read), pinned to one core. Use your own experiment id, never an existing one.
+EXP=EXP-<id> TAG=baseline BENCH_CPU=<cpu> scripts/run-bench.sh
 
-# Edit HdrHistogram_c/src/hdr_histogram.c, then re-build / re-bench / re-profile,
+# Profile the write path (20 s sample; needs perf access, see docs/PARTICIPANTS.md)
+EXP=EXP-<id> BENCH_CPU=<cpu> PROFILE_SECONDS=20 scripts/run-profile.sh
+
+# Edit HdrHistogram_c/src/hdr_histogram.c, then re-build / gate / re-bench / re-profile,
 # run the adversarial review, and commit in the submodule on accept.
 ```
+
+- **How long the benchmark takes.** The write driver times 100 iterations of 400 M records and the
+  read driver 23 runs of 1 M queries. A dry run on a laptop efficiency core took about 6 minutes
+  of CPU time for the pair and 11 minutes of wall time while the machine was busy; a server core
+  needs a few minutes. Each write iteration prints as it finishes; the read driver prints one
+  line at the very end, so a silent minute or two there is not a hang.
+- **What to compare.** `scripts/run-bench.sh` runs the drivers unmodified and adds two `SUMMARY`
+  lines: for writes the median, min, max and CV of the per-iteration ops/sec, and for reads the
+  queries per second over the whole process (the driver's own `best`/`mean` line has two decimals
+  of M queries/sec, which is too coarse on a machine that reads below about 1 M/s).
+- **Which code is the baseline.** The baseline is the commit the `HdrHistogram_c` submodule is
+  pinned to, whatever a release is called in the prose on this page: `git -C HdrHistogram_c
+  rev-parse --short HEAD` (`8c4cdcc` on 2 December 2026, which `git describe` reports as
+  `0.11.9-24-g8c4cdcc`). The releases named elsewhere here (0.11.10, 0.12.x, PR #158 and others)
+  are what those reports measured, not what a fresh clone builds. Every result file records the
+  commit it ran, and a candidate is compared with that commit built on the same machine in the
+  same session.
+- **Experiment ids.** `EXP-NNN`, `M6-NNN`, `GO-EXP-NNN` and `RUST-EXP-NNN` are the maintainers'
+  series; `EXP-001` to `EXP-007` exist. Check `experiments/EXPERIMENTS.md` before taking a number.
+  Participants use `EXP-<initials>-NN` ([docs/PARTICIPANTS.md](docs/PARTICIPANTS.md)).
 
 ---
 
