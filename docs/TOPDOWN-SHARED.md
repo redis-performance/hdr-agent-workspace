@@ -55,6 +55,17 @@ scripts/topdown_shared.py call list_profiling_runs '{}'
 scripts/topdown_shared.py call compare_runs '{"run_id_a": "<id>", "run_id_b": "<id>"}'
 ```
 
+The list and query tools look back **24 hours by default, counted from the run's start time**
+(when it was collected, not when it was pushed). A run older than that is not lost, it is outside
+the window: `list_profiling_runs '{}'` then answers "No runs found." Pass `last_hours` to see older
+runs, such as the reference baselines in [BASELINES.md](BASELINES.md):
+
+```bash
+scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168}'     # the last 7 days
+```
+
+A lookup by run id (`query_bottlenecks`, `compare_runs`) does not depend on the window.
+
 The `topdown-shared` MCP server offers the same tools to the agent, plus `topdown_shared_status`.
 Unconfigured, it offers only that one, which says what is missing.
 

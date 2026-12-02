@@ -42,6 +42,8 @@ perf record -e cycles:u -F 999 --call-graph dwarf,16384 -o run.data -- taskset -
 perf script -i run.data > run.script      # on the host that has the binary, for symbols
 ```
 
+- `scripts/run-profile.sh` runs this capture (no sudo, `BENCH_CPU=` to pin, `PROFILE_SECONDS=` to
+  bound it) and writes the `perf script` text into `experiments/<EXP>/profile-results/`.
 - Optimized builds have no frame pointers, so use `--call-graph dwarf` (or `lbr` on Intel).
   A plain `-g` gives truncated stacks.
 - `top` and `top-file` print `unrooted_pct`: the share of samples whose stack was cut short.

@@ -33,6 +33,12 @@ READ path — hdr_value_at_percentile
 ## Notes
 - **Always measure base vs patch back-to-back in the SAME session.** Cross-session
   baselines drift a few % and fabricate fake wins.
-- `sudo` (perf counters) only matters for `run-profile.sh`; the bench drivers don't need it.
+- The bench drivers need no privileges. `run-profile.sh` needs perf access, not sudo
+  (`kernel.perf_event_paranoid` 2 or lower).
+- Compare the `SUMMARY write` median and the `SUMMARY read` K queries/sec that `run-bench.sh`
+  prints; the read driver's own two-decimal line is too coarse below about 1 M queries/sec.
+- A run takes minutes (100 write iterations, then a read driver that is silent until its last
+  line). `WRITE_ITERATIONS=N` bounds the write driver for screening.
 - Run 3× and take the median if variance > 5%.
-- Pin to a core (`taskset -c <N>`) on a noisy box to cut variance.
+- Pin to a core (`BENCH_CPU=<N>`) on a noisy box to cut variance; `BENCH_TIMING=1` shows whether
+  the core was shared (real well above user+sys).
