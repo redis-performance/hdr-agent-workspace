@@ -15,6 +15,8 @@ that apply to all agents here; put only tool-specific notes in the tool's own fi
 Start every session by reading, in order: this file, `.workspace-memory/MEMORY.md`,
 `.workspace-memory/LIVE-STATUS.md`, and `.workspace-memory/handoff-codex.md` (current state and
 next steps). Memory is verified-when-written, not truth: re-check GitHub before acting on it.
+Not a maintainer? Read [docs/PARTICIPANTS.md](docs/PARTICIPANTS.md) instead of the memory and
+handoff files.
 
 ---
 

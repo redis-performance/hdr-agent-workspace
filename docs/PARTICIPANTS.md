@@ -53,6 +53,9 @@ runs, which is why `WRITE_ITERATIONS` exists.
 | One benchmark run | `EXP=<id> TAG=<label> BENCH_CPU=<cpu> BENCH_TIMING=1 scripts/run-bench.sh` | a few minutes on a server core; 6 minutes of CPU and 11 of wall time on a busy laptop efficiency core |
 | MCP servers | `scripts/mcp-serve.sh check`, then approve them in your agent ([below](#mcp-servers-in-your-agent)) | a minute |
 
+The build prints two `-Wcalloc-transposed-args` warnings from the test sources with recent gcc;
+they are harmless. `ctest` must report 6 of 6 passed.
+
 **The baseline** is the commit the `HdrHistogram_c` submodule is pinned to
 (`git -C HdrHistogram_c rev-parse --short HEAD`), built on your machine in the same session as the
 candidate. Not a release named in the README, and not a number from another machine.
@@ -263,6 +266,8 @@ scripts/mcp-serve.sh check     # versions, storage, and whether the optional ser
 - **Claude Code**: start `claude` once from the repository root and approve the project servers
   (`cpu-perf`, `topdown`, `pyroscope`, `topdown-shared`). Until then `claude mcp list` shows them
   as "Pending approval", and the agent has none of their tools.
+  `.claude/settings.json` selects the maintainers' model. If your account does not have it, start
+  with your own (`claude --model <model>`) and name it in the report.
 - **Codex**: trust the project when Codex asks; it reads `.codex/config.toml` only then. Check
   with `/mcp` inside a session: `codex mcp list` shows the servers of your user configuration and
   may not list the project's.
