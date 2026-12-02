@@ -62,7 +62,7 @@ scripts/topdown_shared.py push <run id> [--db experiments/<EXP>/tma.db]
 
 ```bash
 scripts/topdown_shared.py tools
-scripts/topdown_shared.py call list_profiling_runs '{}'
+scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168}'
 scripts/topdown_shared.py call compare_runs '{"run_id_a": "<id>", "run_id_b": "<id>"}'
 ```
 
