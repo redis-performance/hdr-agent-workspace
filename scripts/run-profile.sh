@@ -18,7 +18,8 @@
 #   PERF_SUDO=1         run perf through sudo. Off by default: perf works unprivileged when
 #                       kernel.perf_event_paranoid is 2 or lower.
 #
-# Without the PROFILE_SECONDS bound the write driver runs all 100 iterations (minutes).
+# Set PROFILE_SECONDS (8 is enough). Without it the driver runs to completion (100 s to several
+# minutes), and a dwarf call-graph capture of that is several GB.
 # If perf is not permitted on this machine the script stops and says what to record instead
 # (docs/PARTICIPANTS.md); it never changes a system setting.
 set -euo pipefail
@@ -133,7 +134,7 @@ if [[ -n "${PROFILE_SECONDS:-}" ]]; then
 fi
 
 echo "==> perf record ($DRIVER path, $COMPILER)" >&2
-echo "==> the driver runs to completion (minutes for the write path); PROFILE_SECONDS=20 bounds it" >&2
+echo "==> the driver runs to completion and the capture can reach several GB; PROFILE_SECONDS=8 bounds it" >&2
 "${PERF[@]}" "${RECORD[@]}" -o "$DATA" -- ${PIN[@]+"${PIN[@]}"} "$BIN" >/dev/null 2>"$OUT_DIR/$TS-$COMPILER-$DRIVER.perf-record.err" || {
   echo "ERROR: perf record failed:" >&2
   tail -5 "$OUT_DIR/$TS-$COMPILER-$DRIVER.perf-record.err" >&2

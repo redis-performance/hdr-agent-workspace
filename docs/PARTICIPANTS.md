@@ -152,7 +152,7 @@ The maintainers measure on dedicated servers. On a laptop or a shared box:
 After the timed runs, from the same binary, pinned to a core:
 
 ```bash
-perf record -e cycles:u -F 999 --call-graph dwarf,16384 -o run.data -- taskset -c <cpu> <binary> <args>
+perf record -e cycles:u -F 999 --call-graph dwarf,16384 -o run.data -- taskset -c <cpu> timeout -s INT 8 <binary> <args>
 perf script -i run.data > run.script
 scripts/pyroscope.py --json push run.script --perf-script --sample-rate 999 --dry-run   # threads and sample counts
 scripts/pyroscope.py fold run.script > run.folded
@@ -160,8 +160,12 @@ scripts/pyroscope.py top-file run.folded          # self and total share per fun
 scripts/pyroscope.py diff-file baseline.folded candidate.folded
 ```
 
-`EXP=<id> BENCH_CPU=<cpu> PROFILE_SECONDS=20 scripts/run-profile.sh` (`DRIVER=read` for the read
-path, `HDR_DIR=` for the candidate) runs the same capture without sudo, and writes the top
+Keep the window short. `--call-graph dwarf,16384` copies 16 KB of stack per sample: a capture of a
+whole driver run (100 s and about 4 minutes) is several GB, while about 8 seconds gave 128 MB and
+is plenty for a loop that repeats. Hence the `timeout` above.
+
+`EXP=<id> BENCH_CPU=<cpu> PROFILE_SECONDS=8 scripts/run-profile.sh` (`DRIVER=read` for the read
+path, `HDR_DIR=` for the candidate) runs the same bounded capture without sudo, and writes the top
 symbols, a `perf stat` counter block and the `perf script` text next to them.
 
 None of this needs a server. If `unrooted_pct` is high, the stacks were cut short: build with
@@ -178,9 +182,33 @@ benchmark pinned to a core, then, while it runs:
 
 ```bash
 uvx --from topdown-profiler==0.3.3 topdown collect --process <binary name> --level 1 --duration 10s \
-  --db experiments/<EXP>/tma.db --label experiment=<EXP> --label variant=baseline
+  --db experiments/<EXP>/tma.db --label experiment=<EXP> --label variant=baseline --label row=<write|read> \
+  --label git=<HdrHistogram_c short sha> --label node=<generic name> --label platform=<generic arch>
 uvx --from topdown-profiler==0.3.3 topdown query --run-id <run id> --db experiments/<EXP>/tma.db
 ```
+
+- **Always pass `--label node=` and `--label platform=`** with a neutral alias (`laptop-1`,
+  `x86_64-meteor-lake`). By default topdown writes the machine's hostname into `node`, and into
+  `platform` when it finds no cloud instance type. A pushed run is visible to every tenant of the
+  shared server, and host names do not belong in a report either.
+- **`--process` matches every command line that contains the name**, the collector's own and a
+  wrapping shell included. Use the exact binary name (`hdr_histogram_perf`,
+  `hdr_percentile_bench`), make sure no other copy is running (`pgrep -a hdr_`), and start the
+  benchmark and the collection as separate commands or from a script, not from one long shell
+  line that contains the name, or that shell is counted too.
+- **Check the run before you trust or push it.** Every interval must have all four shares, summing
+  to about 100:
+
+  ```bash
+  uvx --from topdown-profiler==0.3.3 topdown export --run-id <run id> --db experiments/<EXP>/tma.db -o run.json
+  ```
+
+  In `run.json`, every `timestamp` under `samples` must carry all four level-1 metric names, and
+  their values must sum to 100 within a few points. On a shared machine, another user of the
+  counters (someone's `perf stat --topdown -a`, for example) makes perf drop columns, and topdown
+  0.3.3 then files the surviving value under the wrong category. `topdown query` shows only the
+  run's averages and hides this. A run that fails the check is discarded and collected again;
+  say so in the report.
 
 The `topdown` MCP server offers the same as `collect_topdown`, `list_profiling_runs` and
 `query_bottlenecks`. ARM Linux reports level 1 only.
@@ -253,8 +281,15 @@ scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168}'
 - Reference TMA baselines, labelled `experiment=baseline-2026-12-02`, are listed in
   [BASELINES.md](BASELINES.md). They describe the machines they were taken on; your own baseline
   on your own machine is still the one your candidate is compared with.
-- Everyone can read everyone's runs. Label yours with your experiment id when you collect, and
-  select by run id.
+- The list returns at most the 20 most recent matches and is not separated by tenant: everyone
+  can read everyone's runs. Filter by labels as well as time, and select by run id once you have it:
+
+  ```bash
+  scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168,"labels":{"tenant":"hdr","experiment":"<id>","row":"write"}}'
+  ```
+
+- Push only a run that passed the validity check and carries neutral `node` and `platform` labels
+  ([TMA](#tma)).
 - Without credentials, or with nothing collected: write "not pushed" and the reason.
 
 ## MCP servers in your agent

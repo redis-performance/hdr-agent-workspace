@@ -39,8 +39,19 @@ scripts/topdown_shared.py push <run id> [--db experiments/<EXP>/tma.db]
 ```
 
 - Label the run when you collect it (`--label experiment=EXP-NNN --label variant=baseline
-  --label git=<target commit> --label platform=<generic arch>`): the labels travel with it, and they
-  are how anyone finds it later.
+  --label row=<bench row> --label git=<target commit> --label node=<generic name>
+  --label platform=<generic arch>`): the labels travel with it, and they are how anyone finds it later.
+- Always set `node` and `platform` yourself. By default topdown writes the machine's hostname into
+  `node`, and into `platform` when it finds no cloud instance type, and a pushed run is visible to
+  every tenant. Use a neutral alias such as `laptop-1` and `x86_64-meteor-lake`.
+- Check a run before pushing it: `topdown export --run-id <id> --db <db> -o run.json`, then every
+  `timestamp` under `samples` must have all four level-1 shares, summing to about 100. When another
+  user of the counters is active (a system-wide `perf stat --topdown -a`, for example), perf drops
+  columns and topdown 0.3.3 files the surviving value under the wrong category; `topdown query`
+  shows only averages and hides it. Do not push a run that fails.
+- `--process` matches every command line containing the name, the collector's own and a wrapping
+  shell included: use the exact binary name and do not launch from one long shell line that
+  contains it.
 - Pushing the same run twice stores it once.
 - `topdown export --run-id <id> -o run.json` writes the document to a file;
   `scripts/topdown_shared.py push-file run.json` pushes one.
@@ -64,7 +75,14 @@ runs, such as the reference baselines in [BASELINES.md](BASELINES.md):
 scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168}'     # the last 7 days
 ```
 
-A lookup by run id (`query_bottlenecks`, `compare_runs`) does not depend on the window.
+The list returns at most the 20 most recent matches and is not separated by tenant, so filter by
+labels (`tenant`, `experiment`, `row`) as well as time:
+
+```bash
+scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168,"labels":{"tenant":"hdr","experiment":"EXP-NNN","row":"write"}}'
+```
+
+A lookup by run id (`get_funnel`, `compare_runs`) does not depend on the window.
 
 The `topdown-shared` MCP server offers the same tools to the agent, plus `topdown_shared_status`.
 Unconfigured, it offers only that one, which says what is missing.

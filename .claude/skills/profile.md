@@ -10,8 +10,8 @@ Profile a HdrHistogram_c benchmark driver and identify the hottest symbols.
    ```
 2. Profile the path of interest:
    ```bash
-   PROFILE_SECONDS=20 scripts/run-profile.sh                 # DRIVER=write (default) — hdr_histogram_perf
-   DRIVER=read PROFILE_SECONDS=20 scripts/run-profile.sh     # read path — hdr_percentile_bench
+   PROFILE_SECONDS=8 scripts/run-profile.sh                  # DRIVER=write (default) — hdr_histogram_perf
+   DRIVER=read PROFILE_SECONDS=8 scripts/run-profile.sh      # read path — hdr_percentile_bench
    ```
    No sudo: it needs `kernel.perf_event_paranoid` 2 or lower and stops with the reason otherwise.
    It captures `cycles:u` with `--call-graph dwarf,16384` (`PERF_CALLGRAPH=fp|lbr` to change),

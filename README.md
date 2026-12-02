@@ -388,8 +388,8 @@ ctest --test-dir HdrHistogram_c/build/gcc --output-on-failure
 # Baseline (write + read), pinned to one core. Use your own experiment id, never an existing one.
 EXP=EXP-<id> TAG=baseline BENCH_CPU=<cpu> scripts/run-bench.sh
 
-# Profile the write path (20 s sample; needs perf access, see docs/PARTICIPANTS.md)
-EXP=EXP-<id> BENCH_CPU=<cpu> PROFILE_SECONDS=20 scripts/run-profile.sh
+# Profile the write path (8 s sample; needs perf access, see docs/PARTICIPANTS.md)
+EXP=EXP-<id> BENCH_CPU=<cpu> PROFILE_SECONDS=8 scripts/run-profile.sh
 
 # Edit HdrHistogram_c/src/hdr_histogram.c, then re-build / gate / re-bench / re-profile,
 # run the adversarial review, and commit in the submodule on accept.
@@ -411,6 +411,8 @@ EXP=EXP-<id> BENCH_CPU=<cpu> PROFILE_SECONDS=20 scripts/run-profile.sh
   are what those reports measured, not what a fresh clone builds. Every result file records the
   commit it ran, and a candidate is compared with that commit built on the same machine in the
   same session.
+- **Reference TMA baselines** for the unmodified drivers, on the shared topdown server under
+  `experiment=baseline-2026-12-02`: [docs/BASELINES.md](docs/BASELINES.md).
 - **Experiment ids.** `EXP-NNN`, `M6-NNN`, `GO-EXP-NNN` and `RUST-EXP-NNN` are the maintainers'
   series; `EXP-001` to `EXP-007` exist. Check `experiments/EXPERIMENTS.md` before taking a number.
   Participants use `EXP-<initials>-NN` ([docs/PARTICIPANTS.md](docs/PARTICIPANTS.md)).
