@@ -62,7 +62,7 @@ are the run ids on the shared server.
 The largest difference between repetitions of one row is 1.6 points (`read`, Frontend_Bound).
 A difference between your run and the baseline that is no larger than the range in its row is not a finding.
 
-- Between repetitions of `write`, Frontend_Bound and Backend_Bound trade about 1.3 points while Retiring stays at 83.5 to 83.6. Inside one run the intervals agree to 0.1 point, so the difference comes with each new process, not from noise in the window. Read a candidate difference of that size in those two categories as nothing.
+- Between repetitions of `write`, Frontend_Bound and Backend_Bound trade about 1.3 points while Retiring stays at 83.5 to 83.6. Inside one run the intervals agree to 0.1 point, so the difference comes with each new process, not from noise in the window. A fourth process, measured later while checking the commands below, gave Frontend_Bound 7.2 and Backend_Bound 9.5 (Retiring 83.3), outside the range of the three. Read a difference of up to 2.5 points in those two categories as nothing.
 - In `read` rep 1 the intervals wander between 55.8 and 59.6 Retiring, while reps 2 and 3 are flat at 59.9. The cause was not established (the machine was shared). Treat 1.5 points as the floor for this row.
 
 ## Find the runs
@@ -78,8 +78,8 @@ scripts/topdown_shared.py call query_bottlenecks '{"last_hours": 8760, "min_perc
 ```
 
 The other workspaces' baselines carry the same `experiment` label; `tenant` keeps the list to this
-one. The list shows ids, start times and process names, not labels: take the row of a run id from
-the tables above.
+one. The list shows ids, start times and process names, not labels, and at most the 20 most recent
+matches: add `row` to narrow it, and take the row of a run id from the tables above.
 
 ## Compare your run
 
@@ -108,11 +108,12 @@ COMPILER=gcc scripts/build-bench.sh
 B=HdrHistogram_c/build/gcc/test
 
 taskset -c <cpu> $B/hdr_histogram_perf > /dev/null &        # row=write; or $B/hdr_percentile_bench for row=read
+BP=$!
 sleep 5
 uvx --from topdown-profiler==0.3.3 topdown collect --process hdr_histogram_perf --level 1 --duration 10s \
   --db experiments/<EXP>/tma.db --label experiment=<EXP> --label variant=candidate --label row=write \
   --label git=<HdrHistogram_c short sha> --label node=<generic name> --label platform=<generic arch>
-kill %1
+kill $BP
 ```
 
 ## Caveats
