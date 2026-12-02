@@ -372,7 +372,7 @@ AGENTS.md                       conventions for agent loops
 ## Quick Start
 
 ```bash
-git clone --recurse-submodules git@github.com:redis-performance/hdr-agent-workspace.git
+git clone --recurse-submodules https://github.com/redis-performance/hdr-agent-workspace.git
 cd hdr-agent-workspace
 
 # Build the benchmark + perf drivers

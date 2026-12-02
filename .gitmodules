@@ -1,9 +1,9 @@
 [submodule "HdrHistogram_c"]
 	path = HdrHistogram_c
-	url = git@github.com:fcostaoliveira/HdrHistogram_c.git
+	url = https://github.com/fcostaoliveira/HdrHistogram_c.git
 [submodule "hdrhistogram-go"]
 	path = hdrhistogram-go
-	url = git@github.com:fcostaoliveira/hdrhistogram-go.git
+	url = https://github.com/fcostaoliveira/hdrhistogram-go.git
 [submodule "HdrHistogram_rust"]
 	path = HdrHistogram_rust
-	url = git@github.com:fcostaoliveira/HdrHistogram_rust.git
+	url = https://github.com/fcostaoliveira/HdrHistogram_rust.git
