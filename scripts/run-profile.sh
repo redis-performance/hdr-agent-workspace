@@ -12,6 +12,15 @@
 #   PROFILE_OUT_DIR=... optional output directory (keep raw machine identifiers local)
 #   PERF_BIN=...        optional Linux perf executable
 #   PROFILE_SECONDS=... optional positive integer sampling duration per Linux run
+#   BENCH_CPU=N         pin the profiled driver to logical CPU N with taskset (Linux)
+#   PERF_CALLGRAPH=...  perf --call-graph mode (default dwarf,16384, as in docs/PYROSCOPE.md;
+#                       use fp for a build with -fno-omit-frame-pointer, lbr on Intel)
+#   PERF_SUDO=1         run perf through sudo. Off by default: perf works unprivileged when
+#                       kernel.perf_event_paranoid is 2 or lower.
+#
+# Without the PROFILE_SECONDS bound the write driver runs all 100 iterations (minutes).
+# If perf is not permitted on this machine the script stops and says what to record instead
+# (docs/PARTICIPANTS.md); it never changes a system setting.
 set -euo pipefail
 
 WORKSPACE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -22,6 +31,8 @@ EXP="${EXP:-EXP-000}"
 DRIVER="${DRIVER:-write}"
 HDR_DIR="${HDR_DIR:-$WORKSPACE/HdrHistogram_c}"
 PERF_BIN="${PERF_BIN:-perf}"
+PERF_CALLGRAPH="${PERF_CALLGRAPH:-dwarf,16384}"
+BENCH_CPU="${BENCH_CPU:-}"
 BIN_DIR="$HDR_DIR/build/$COMPILER/test"
 OUT_DIR="${PROFILE_OUT_DIR:-$WORKSPACE/experiments/$EXP/profile-results}"
 TS="$(date +%Y%m%d-%H%M%S)"
@@ -56,6 +67,34 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   exit 0
 fi
 
+# --- Linux: perf ---------------------------------------------------------------------------
+PIN=()
+if [[ -n "$BENCH_CPU" ]]; then
+  [[ "$BENCH_CPU" =~ ^[0-9]+$ ]] || { echo "ERROR: BENCH_CPU must be one logical CPU number" >&2; exit 1; }
+  PIN=(taskset -c "$BENCH_CPU")
+fi
+PERF=("$PERF_BIN")
+if [[ "${PERF_SUDO:-0}" == 1 ]]; then
+  PERF=(sudo "$PERF_BIN")
+else
+  command -v "$PERF_BIN" >/dev/null 2>&1 || {
+    echo "ERROR: $PERF_BIN not found. Install perf for the running kernel, or record the profile as" >&2
+    echo "       unavailable with this reason (docs/PARTICIPANTS.md, 'When perf is not permitted')." >&2
+    exit 1
+  }
+  PARANOID="$(cat /proc/sys/kernel/perf_event_paranoid 2>/dev/null || echo unknown)"
+  if [[ "$PARANOID" =~ ^-?[0-9]+$ ]] && (( PARANOID > 2 )); then
+    echo "ERROR: kernel.perf_event_paranoid=$PARANOID: unprivileged perf is not permitted on this machine." >&2
+    echo "       With root: sudo sysctl kernel.perf_event_paranoid=1   (a system setting; yours to decide)" >&2
+    echo "       Without root: do not work around it. Record the profile and the TMA tree as unavailable," >&2
+    echo "       with this value as the reason: docs/PARTICIPANTS.md, 'When perf is not permitted'." >&2
+    exit 3
+  fi
+fi
+# User-space cycles with full call stacks, the same capture docs/PYROSCOPE.md pushes.
+RECORD=(record -e cycles:u -F 999 --call-graph "$PERF_CALLGRAPH")
+SCRIPT_TXT="$OUT_DIR/$TS-$COMPILER-$DRIVER.script"
+
 if [[ -n "${PROFILE_SECONDS:-}" ]]; then
   [[ "$PROFILE_SECONDS" =~ ^[1-9][0-9]*$ ]] || {
     echo "ERROR: PROFILE_SECONDS must be a positive integer" >&2
@@ -63,13 +102,15 @@ if [[ -n "${PROFILE_SECONDS:-}" ]]; then
   }
   bounded_perf() {
     local status=0
-    sudo "$PERF_BIN" "$@" -- timeout -s INT "$PROFILE_SECONDS" "$BIN" || status=$?
+    "${PERF[@]}" "$@" -- ${PIN[@]+"${PIN[@]}"} timeout -s INT "$PROFILE_SECONDS" "$BIN" || status=$?
     [[ "$status" == 0 || "$status" == 124 ]]
   }
-  bounded_perf record -g -F 999 -o "$DATA" >/dev/null 2>&1 || {
-    echo "ERROR: bounded perf record failed" >&2
+  bounded_perf "${RECORD[@]}" -o "$DATA" >/dev/null 2>"$OUT_DIR/$TS-$COMPILER-$DRIVER.perf-record.err" || {
+    echo "ERROR: bounded perf record failed:" >&2
+    tail -5 "$OUT_DIR/$TS-$COMPILER-$DRIVER.perf-record.err" >&2
     exit 1
   }
+  "${PERF[@]}" script -i "$DATA" >"$SCRIPT_TXT" 2>/dev/null || true
   STAT="$OUT_DIR/$TS-$COMPILER-$DRIVER-stat.txt"
   bounded_perf stat -e branches,branch-misses,cache-references,cache-misses,instructions,cycles \
     >"$STAT" 2>&1 || {
@@ -80,31 +121,38 @@ if [[ -n "${PROFILE_SECONDS:-}" ]]; then
     echo "# Bounded perf report — $DRIVER path — $COMPILER"
     echo "# hdr commit: $(git -C "$HDR_DIR" rev-parse HEAD)"
     echo "# Each profile/counter run is externally limited to $PROFILE_SECONDS seconds."
+    echo "# capture: ${RECORD[*]}; pinned cpu: ${BENCH_CPU:-none}"
     echo "## Top symbols"
-    sudo "$PERF_BIN" report -i "$DATA" --stdio 2>/dev/null | awk '/^[[:space:]]+[0-9]/ { if (++n <= 25) print }'
+    "${PERF[@]}" report -i "$DATA" --stdio --no-children 2>/dev/null | awk '/^[[:space:]]+[0-9]/ { if (++n <= 25) print }'
     echo "## Counter sample"
     cat "$STAT"
   } | tee "$REPORT"
   echo "==> Saved: $REPORT" >&2
+  echo "==> perf script text for scripts/pyroscope.py: $SCRIPT_TXT" >&2
   exit 0
 fi
 
 echo "==> perf record ($DRIVER path, $COMPILER)" >&2
-sudo "$PERF_BIN" record -g -F 999 -o "$DATA" -- "$BIN" >/dev/null 2>&1 || {
-  echo "ERROR: perf record failed (need 'echo -1 | sudo tee /proc/sys/kernel/perf_event_paranoid')" >&2
+echo "==> the driver runs to completion (minutes for the write path); PROFILE_SECONDS=20 bounds it" >&2
+"${PERF[@]}" "${RECORD[@]}" -o "$DATA" -- ${PIN[@]+"${PIN[@]}"} "$BIN" >/dev/null 2>"$OUT_DIR/$TS-$COMPILER-$DRIVER.perf-record.err" || {
+  echo "ERROR: perf record failed:" >&2
+  tail -5 "$OUT_DIR/$TS-$COMPILER-$DRIVER.perf-record.err" >&2
   exit 1
 }
+"${PERF[@]}" script -i "$DATA" >"$SCRIPT_TXT" 2>/dev/null || true
 
 {
   echo "# perf report — $DRIVER path — $COMPILER — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "# hdr commit: $(git -C "$HDR_DIR" rev-parse --short HEAD)"
+  echo "# capture: ${RECORD[*]}; pinned cpu: ${BENCH_CPU:-none}"
   echo ""
   echo "## Top symbols"
-  sudo "$PERF_BIN" report -i "$DATA" --stdio 2>/dev/null | grep -E '^\s+[0-9]' | head -25
+  "${PERF[@]}" report -i "$DATA" --stdio --no-children 2>/dev/null | awk '/^[[:space:]]+[0-9]/ { if (++n <= 25) print }'
   echo ""
   echo "## perf stat (IPC, branch + cache miss rates)"
-  sudo "$PERF_BIN" stat -e branches,branch-misses,cache-references,cache-misses,instructions,cycles \
-    -- "$BIN" 2>&1 | tail -20
+  "${PERF[@]}" stat -e branches,branch-misses,cache-references,cache-misses,instructions,cycles \
+    -- ${PIN[@]+"${PIN[@]}"} "$BIN" 2>&1 | tail -20
 } | tee "$REPORT"
 
 echo "==> Saved: $REPORT" >&2
+echo "==> perf script text for scripts/pyroscope.py: $SCRIPT_TXT" >&2
