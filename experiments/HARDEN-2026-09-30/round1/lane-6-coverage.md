@@ -1,6 +1,6 @@
 # Lane 6 — Unit-test coverage: measurement, weak-assertion review, new tests
 
-`SP=/tmp/claude-1000/-home-fco-redislabs-hdr-agent-workspace/c823fcbe-3fa5-4420-8c28-c287298e2ca3/scratchpad`
+`SP=<scratch directory>`
 Machine: x86-64 (AVX2 present), 14 cores, Linux; gcc 13.3, clang 18, gcov 13.3, lcov 2.0, Java 17 + HdrHistogram Java 2.2.2 jar (oracle).
 
 Scope probed:

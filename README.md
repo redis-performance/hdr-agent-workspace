@@ -294,7 +294,7 @@ unverifiable leads deliberately excluded). This is *why* each port is worth opti
 ## The optimization loop
 
 Defined in one place: [AGENTS.md, "The optimization loop"](AGENTS.md#the-optimization-loop).
-In short: one idea, a coordinator, a population of three independent proposers, a ranked vote,
+In short: one idea, a coordinator, a population of three independent proposers, a ranked vote (lowest rank sum wins),
 a benchmark against the same-day A/A noise floor, a second verification by profile or top-down
 breakdown, and a record under `experiments/<EXP>/population/`. The coordinator's procedure and
 the commands are in the `optimize` skill.
