@@ -91,6 +91,19 @@ HDR_DIR="$PWD/../hdr-candidate" COMPILER=gcc scripts/build-bench.sh
 ctest --test-dir ../hdr-candidate/build/gcc --output-on-failure           # gate: 6 of 6
 ```
 
+`git worktree add` writes under `.git` and next to the repository. A sandbox that keeps `.git`
+read-only or allows writes only inside the repository (Codex `workspace-write` does both) refuses
+it with "cannot lock ref" or "Read-only file system". Use a plain clone inside the workspace
+instead, in the git-ignored `.tools/`, and that path wherever this file says `../hdr-candidate`:
+
+```bash
+git clone -q HdrHistogram_c .tools/hdr-candidate      # same commit; writes nothing under .git
+HDR_DIR="$PWD/.tools/hdr-candidate" COMPILER=gcc scripts/build-bench.sh
+ctest --test-dir .tools/hdr-candidate/build/gcc --output-on-failure
+```
+
+Say in the record which of the two was used.
+
 Pointer or index arithmetic also needs the sanitizer build before any timing:
 
 ```bash
@@ -103,14 +116,21 @@ A change to encode/decode (`hdr_histogram_log.c`, `hdr_encoding.c`) or to the `c
 also needs a short run of the three fuzzers (needs `clang`; about a minute):
 
 ```bash
-C=../hdr-candidate; F="$PWD/../hdr-candidate/build/fuzz"; mkdir -p "$F"
+C=../hdr-candidate; F="$PWD/../hdr-candidate/build/fuzz"; mkdir -p "$F"; fuzz_rc=0
 for f in hdr_decode_fuzzer hdr_record_fuzzer log_reader_fuzzer; do
   clang -g -O1 -fsanitize=fuzzer,address,undefined -I $C/include -I $C/src $C/.clusterfuzzlite/$f.c \
-    $(ls $C/src/*.c | grep -v no_op) -lz -lm -o "$F/$f" && (cd "$F" && ./$f -max_total_time=20) || break
+    $(ls $C/src/*.c | grep -v no_op) -lz -lm -o "$F/$f" && (cd "$F" && ./$f -max_total_time=20) \
+    || { fuzz_rc=1; echo "FUZZ GATE FAILED: $f" >&2; break; }
 done
+# Keep any reproducer: the checkout is removed at the end of the round.
+for x in "$F"/crash-* "$F"/leak-* "$F"/timeout-* "$F"/oom-*; do
+  [ -e "$x" ] && mkdir -p experiments/<EXP>/fuzz-crashes && cp "$x" experiments/<EXP>/fuzz-crashes/
+done
+(exit $fuzz_rc)    # the block's exit status: non-zero when a fuzzer failed to build or found something
 ```
 
-Each must end with `Done N runs` and no sanitizer report. A gate failure ends the round as REJECT. Then time baseline (A) and candidate (B) interleaved,
+Each must end with `Done N runs` and no sanitizer report, and the block must exit 0. A gate
+failure ends the round as REJECT; name the saved reproducer in the record. Then time baseline (A) and candidate (B) interleaved,
 A B B A at least, same pin and the same `WRITE_ITERATIONS` as the A/A runs:
 
 ```bash
@@ -135,8 +155,11 @@ the `unavailable` TMA tree (`docs/PARTICIPANTS.md`); the verdict is then no stro
 
 - ACCEPT: commit on the `exp/<EXP>` branch of the candidate checkout. Do not move the submodule pin.
 - REJECT or PARK: nothing is committed in `HdrHistogram_c`.
-- Always: `git -C HdrHistogram_c worktree remove --force "$PWD/../hdr-candidate"` once the diff is saved
-  as `experiments/<EXP>/candidate.diff`.
+- Always: save the diff as `experiments/<EXP>/candidate.diff` (`git -C <candidate checkout> diff`)
+  and any fuzzer reproducer (`experiments/<EXP>/fuzz-crashes/`) first, then
+  `git -C HdrHistogram_c worktree remove --force "$PWD/../hdr-candidate"` (or
+  `rm -rf .tools/hdr-candidate` for the clone). `--force` deletes untracked files, crash files
+  included.
 
 `experiments/<EXP>/` then holds `population/brief.md`, `population/proposal-<n>.md`,
 `population/votes.md`, `candidate.diff`, `bench-results/`, `profile-results/` (or the refusal),

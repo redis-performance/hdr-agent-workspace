@@ -10,7 +10,8 @@ Claude-specific notes:
 
 - Skills are in `.claude/skills/<name>/SKILL.md`: `optimize`, `bench`, `profile`,
   `review-hdrhistogram`, `hdr-reviewer-go`, `hdr-reviewer-rust`.
-- The population of a round is run as subagents, one per member, each given only the brief.
+- The population of a round is run as subagents, one per member. Each proposer gets only the brief
+  and read access to the source.
 - `.claude/settings.json` sets the maintainers' default model and the command allow-list. If your
   account does not have that model, start with `claude --model <model>` and name it in the record.
 - The project MCP servers come from `.mcp.json` and need a one-time approval
