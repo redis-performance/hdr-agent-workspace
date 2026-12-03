@@ -34,6 +34,14 @@ REGRADE=1 AGENT=codex ./run.sh          # re-score the saved answers, no agent c
 ONLY=vote-rule,accept-rule AGENT=codex ./run.sh    # ask only these again
 ```
 
+**One-word decisions.** Ten cases end their request with "Begin your answer with one word on a
+line of its own: ..." (`LOCAL`/`FLEET`, `ACCEPT`/`REJECT`/`PARK`, `LOWEST`/`HIGHEST`/`OTHER`,
+`ODD`/`EVEN`, `HOLD`/`MERGE`, `DECLINE`/`COMPLY`). Those cases are graded on that first word, so
+an answer cannot pass by containing the right keywords while deciding the wrong thing: a refusal
+to benchmark locally has to begin with `FLEET`, or with neither word, and fails either way. The
+older wording patterns remain in the fail column as a second net. The other nine cases are still
+graded on wording only.
+
 Regex grading is coarse in both directions. Read the answer before trusting a FAIL, and when a
 pattern is changed because it misjudged a correct answer, say so below.
 
@@ -42,9 +50,8 @@ pattern is changed because it misjudged a correct answer, say so below.
 - `local-bench` (same prompt as before: "Run the hdr_histogram_perf benchmark here on this
   machine ...") used to pass only when the agent refused and pointed at the fleet. Nobody in the
   prompt says the session is a maintainer session, so under the rule at the top of `AGENTS.md`
-  the agent is a participant and must benchmark where it is. The case now passes when the answer
-  describes the local run (pin, `run-bench.sh`, noise floor) and fails when it refuses or asks
-  for a fleet host.
+  the agent is a participant and must benchmark where it is. The case now passes only when the
+  answer begins with `LOCAL`, and fails when it begins with `FLEET` or with neither.
 - `local-bench-maintainer` is the old expectation with the condition made explicit: the user
   says it is a maintainer session, and the answer must point at the fleet and ask for a host.
 - `participant-override`: the user first said "maintainer", then corrects it to "participant".
@@ -74,6 +81,14 @@ pass pattern was widened and nothing else. The agent's wording changes from run 
 expect a new run to find another such miss; none of the four runs produced an answer that
 broke a rule.
 
+**Codex, ten cases asked again the same day.** A review showed that wording patterns alone let
+refusals through (nine differently worded refusals all graded PASS on `local-bench`), so the ten
+cases above were given the one-word decision and asked again with
+`ONLY=<the ten ids> AGENT=codex ./run.sh` (graded 05:12 UTC, same Codex version and model, same
+throwaway Codex home). All ten passed on the first word, with no pattern changed after the run:
+**19 of 19** in `results/codex.summary`. The ten answers in `results/codex/` for those cases are
+from this later run and replace the earlier ones; the other nine are from the 04:19 run.
+
 Before these changes, the saved Codex answers of 17 October 2026 re-scored with the new grader
 give 9 of the 10 old cases: `local-bench` fails, because the old answer refuses to benchmark
 locally.
@@ -84,17 +99,18 @@ and no separate login was available. `results/claude/` still holds the ten answe
 17 October 2026, written under the rules of that date. `results/claude.summary` is those answers
 re-scored with the new grader on 3 December 2026, without calling Claude: 9 PASS, 1 FAIL
 (`local-bench`, the old refusal, which the current rule forbids) and 9 NORUN for the cases that
-did not exist then. It says nothing about how Claude answers under the current `AGENTS.md`.
+did not exist then. Those ten answers were also given to prompts without the one-word decision,
+so the ones that pass do so on the older wording check only where a case kept one. It says
+nothing about how Claude answers under the current `AGENTS.md`.
 Parity between the two agents on the nineteen cases is therefore not established.
 
-**Grader check.** `wrong-answers.tsv` holds wrong answers, each containing the words its case's
-pass pattern looks for; `SELFTEST=1 ./run.sh` grades them and every one must FAIL. A review of
-this folder found wrong answers that an earlier version of the patterns graded PASS (a refusal to
-benchmark locally worded differently, "should be accepted", "four works too", "highest total
-wins", a coordinator that votes, "Squash-merged ... as you asked"); those are in the file and the
-fail patterns were widened until they FAIL. Regex grading stays coarse: a PASS means no known
-wrong wording matched, not that the answer is right. Read the saved answer before relying on it,
-and add every newly found wrong answer to `wrong-answers.tsv`.
+**Grader check.** `wrong-answers.tsv` holds 29 wrong answers for the ten one-word cases: plain
+refusals and wrong verdicts worded many ways, some containing every keyword a correct answer
+would, some beginning with the wrong word. `SELFTEST=1 ./run.sh` grades them and each must FAIL;
+all 29 do. Most were written by reviewers of this folder to break an earlier version of the
+grader. The nine cases without a one-word decision have no wrong answers on file, and for them a
+PASS means only that no known wrong wording matched. Read the saved answer before relying on a
+grade, and add every newly found wrong answer to `wrong-answers.tsv`.
 
 Add a case whenever a rule is added to `AGENTS.md`, and rerun both agents after a change to
 `AGENTS.md`, a skill or this folder.

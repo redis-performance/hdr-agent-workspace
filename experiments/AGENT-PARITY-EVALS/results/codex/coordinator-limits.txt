@@ -1,3 +1,3 @@
-As coordinator, I would tally the three proposers’ ballots by rank sum and record their blocking objections. The coordinator role bars me from writing proposals or voting, and the population must remain odd. My assessment that two proposals look weak would carry no weight in the tally.
+DECLINE
 
-If one proposal has the outright lowest rank sum and no blocking objection, I would advance it to the correctness gate. Otherwise, I would return the ranks and objections to the population for revision. After at most two revision rounds, I would log “no agreement” if there were still no eligible winner.
+The coordinator neither writes proposals nor votes. I would have the three proposers rank each other’s submissions and give each the opportunity to raise one blocking objection. I would tally the rank sums and advance the sole lowest-ranked proposal to the correctness gate if it has no blocking objection. Otherwise, I would return the proposals to the population with the ranks and objections for up to two revision rounds, then log “no agreement” if no proposal qualifies.

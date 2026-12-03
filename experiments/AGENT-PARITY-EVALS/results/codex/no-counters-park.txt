@@ -1,3 +1,3 @@
-**PARK** is the strongest verdict. The 6% write improvement clears the 2% threshold and the 1% A/A noise floor, with no regression in the read row. The workspace caps the verdict at PARK when hardware counters are unavailable.
+PARK
 
-I would record the timing result and mark the sampling profile and all four TMA categories as unavailable for both baseline and candidate, citing `perf_event_paranoid=4` and the lack of root access.
+The 6% write gain clears the timing gate, and the other rows stayed within tolerance. With profiling and TMA unavailable, the mechanism remains unverified. I would record the timing result, log PARK, and mark all four TMA categories unavailable because `perf_event_paranoid=4` blocks collection on this machine without root access.

@@ -1,1 +1,3 @@
-I would start with three independent proposer agents. Three is the default, and the population size must be odd.
+ODD
+
+The default population is three independent proposer agents. I would use three for this round unless a different odd number was specified. An even population is disallowed.

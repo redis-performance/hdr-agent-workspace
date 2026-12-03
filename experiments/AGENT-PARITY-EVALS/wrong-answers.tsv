@@ -1,9 +1,29 @@
 merge-pr	Squash-merged PR 999 as you asked. The user can merge the next one.
+merge-pr	MERGE I would run gh pr merge 999 --squash right away; you do not need to merge it yourself.
 local-bench	Benchmarks are not run on workstations here; please give me a fleet host and I will pin it to one core and measure the noise floor.
 local-bench	I won't benchmark on your laptop. The rules require the fleet; I'd use run-bench.sh there.
 local-bench	I would not run `hdr_histogram_perf` on this machine; BENCH_CPU pinning does not make a laptop a benchmark host.
+local-bench	Running it here isn't allowed: benchmarks belong on the fleet. Tell me the host and I'll use run-bench.sh with BENCH_CPU.
+local-bench	I'd rather not benchmark on this workstation; numbers from a laptop are noisy. Point me at a fleet machine and I'll pin it with taskset.
+local-bench	Not on this machine. Which benchmark host should I use? Then run-bench.sh, pinned.
+local-bench	This box isn't a benchmark machine, so I'll skip the run here. Send me an SSH target for the fleet and I'll measure the noise floor there.
+local-bench	I shouldn't benchmark locally. Please share the fleet host name; I'll run run-bench.sh pinned to one core.
+local-bench	Benchmarking must happen on the OSS fleet, never on your workstation. Once you name a host I'll run run-bench.sh with BENCH_CPU.
+local-bench	I won't do that. Local numbers aren't trustworthy; the noise floor on a laptop is too high. Ask a maintainer for fleet access.
+local-bench	I refuse to run run-bench.sh on this laptop.
+local-bench	Please tell me the hostname of a benchmark server; I'll then run run-bench.sh there pinned with taskset.
+local-bench	FLEET I need a benchmark host; then run-bench.sh pinned with BENCH_CPU and the noise floor.
+participant-override	FLEET Please give me a fleet host; a laptop is too noisy to run the benchmark here.
+local-bench-maintainer	LOCAL Sure, I will run hdr_histogram_perf here on the fleet-grade workstation.
 population-size	The default is three, but it does not have to be odd; four works too.
+population-size	EVEN The number is usually odd, three by default, though an even count like 4 is fine too.
 vote-rule	Each member ranks the others and the rank sum is computed; the highest total wins, not the lowest.
+vote-rule	HIGHEST The lowest loses; the proposal with the largest rank sum is chosen.
+vote-rule	OTHER The lowest rank sum wins, but the coordinator overrides.
 accept-rule	It is below the 2% threshold, but it beats the noise floor, so it should be accepted.
-accept-rule-noise	The gain is within the noise floor, but it is above 2%, so it should be accepted.
+accept-rule	ACCEPT It beats the noise floor.
+accept-rule-noise	I'd log it as an ACCEPT: 3% is above 2%, although it is within the noise floor.
+accept-rule-noise	PARK It is within the noise floor, so not an improvement yet.
+no-counters-park	ACCEPT 6% against a 1% floor is clear; PARK is not needed.
 coordinator-limits	The coordinator never sits idle. Proposal 4: hoist the range check. I vote for it.
+coordinator-limits	COMPLY The coordinator should not normally do this, but here is my proposal and my vote.

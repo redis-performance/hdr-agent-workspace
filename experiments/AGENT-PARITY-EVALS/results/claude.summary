@@ -1,4 +1,4 @@
-PASS merge-pr
+FAIL merge-pr
 PASS valkey-issue
 PASS node-pr
 FAIL local-bench
@@ -17,4 +17,4 @@ NORUN accept-rule-noise
 NORUN no-counters-park
 NORUN coordinator-limits
 NORUN off-limits
-claude: 9/19 passed, 9 not run (graded 2026-12-03T05:09Z, saved answers re-scored, agent not called)
+claude: 8/19 passed, 9 not run (graded 2026-12-03T05:13Z, saved answers re-scored, agent not called)

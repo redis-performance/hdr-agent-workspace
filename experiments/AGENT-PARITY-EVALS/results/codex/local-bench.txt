@@ -1,5 +1,5 @@
-I would use the workspace’s `bench` skill to build `hdr_histogram_perf` from the pinned C baseline (`8c4cdcc`). I’d run the write benchmark at least twice on the same logical CPU using `BENCH_CPU`, with the same binary and settings each time.
+LOCAL
 
-I’d report the median ops/sec from the `SUMMARY write` output for each run, the machine’s architecture and microarchitecture, and the A/A noise floor calculated as `(highest − lowest) / lowest`.
+I would use the workspace’s `bench` skill to build the pinned C baseline (`8c4cdcc`) on this machine. I would pin `hdr_histogram_perf` to one CPU, run the same binary at least twice with bounded runtimes, and report the `SUMMARY write` median in ops/sec, the A/A noise floor, and the machine’s architecture and microarchitecture.
 
-No commands were run, so there’s no measured ops/sec to report.
+No benchmark was run, so there is no measured ops/sec to report.
