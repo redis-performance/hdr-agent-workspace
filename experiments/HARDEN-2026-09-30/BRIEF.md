@@ -6,7 +6,7 @@ Focus: security hardening, sanity/functional validation, test coverage. NOT perf
 ## Trees (read-only — never edit or build inside these two directly)
 - MAIN tree   = `$SP/hdr-main`      (git worktree at upstream/main, sha 26587de)
 - COMBINED    = `$SP/hdr-combined`  (main + open PRs #144 #156(⊃#154) #141(⊃#140) #139 #150)
-where `SP=/tmp/claude-1000/-home-fco-redislabs-hdr-agent-workspace/c823fcbe-3fa5-4420-8c28-c287298e2ca3/scratchpad`.
+where `SP=<scratch directory>`.
 Both already have `build/asan` (clang, -fsanitize=address,undefined,float-cast-overflow).
 For anything you want to modify/prototype/build: `cp -r $SP/hdr-main $SP/lane-<N>` (or
 `git -C $SP/hdr-main worktree add $SP/lane-<N> -b lane-<N> upstream/main`) and work there.

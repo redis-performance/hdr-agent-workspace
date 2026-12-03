@@ -150,7 +150,7 @@ measuring on your own machine:
 - **Profile and TMA** of both binaries, after the timed runs (next two sections). Without them
   the second verification cannot be made, and the strongest verdict is PARK.
 - **Record** it ([What to hand in](#what-to-hand-in)), and remove the worktree when done:
-  `git -C HdrHistogram_c worktree remove ../hdr-candidate`.
+  `git -C HdrHistogram_c worktree remove --force "$PWD/../hdr-candidate"`.
 
 ## Profile
 

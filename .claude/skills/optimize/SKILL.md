@@ -56,7 +56,7 @@ effect and where, the risk, how to prove it wrong.
 
 ## 3. Population
 
-N members, N odd, default 3. Each gets only `brief.md` (and read access to the source), not the
+N members, N odd, default 3. Each gets only `brief.md` and read access to the source, not the
 other proposals.
 
 - Claude Code: one subagent per member.
@@ -77,8 +77,7 @@ Give every member all proposals except its own and ask for a ballot: the others 
 first, and at most one blocking objection (correctness or measurement validity) with its reason.
 Same mechanism as step 3; save the ballots verbatim in `votes.md`.
 
-Tally in `votes.md`: each proposal's ranks, its median rank, its rank sum (tie-break), and the
-objections. Agreement and the revision rounds are decided as `AGENTS.md` says; record each
+Tally in `votes.md`: each proposal's ranks, its rank sum, and the objections. Agreement and the revision rounds are decided as `AGENTS.md` says; record each
 revision round (revised proposals as `proposal-<n>-r<k>.md`, new ballots) or "no agreement".
 
 ## 5. Benchmark
@@ -100,7 +99,18 @@ cmake -S ../hdr-candidate -B ../hdr-candidate/build/asan -DCMAKE_BUILD_TYPE=Debu
 cmake --build ../hdr-candidate/build/asan -j && ctest --test-dir ../hdr-candidate/build/asan --output-on-failure
 ```
 
-A gate failure ends the round as REJECT. Then time baseline (A) and candidate (B) interleaved,
+A change to encode/decode (`hdr_histogram_log.c`, `hdr_encoding.c`) or to the `counts[]` layout
+also needs a short run of the three fuzzers (needs `clang`; about a minute):
+
+```bash
+C=../hdr-candidate; F="$PWD/../hdr-candidate/build/fuzz"; mkdir -p "$F"
+for f in hdr_decode_fuzzer hdr_record_fuzzer log_reader_fuzzer; do
+  clang -g -O1 -fsanitize=fuzzer,address,undefined -I $C/include -I $C/src $C/.clusterfuzzlite/$f.c \
+    $(ls $C/src/*.c | grep -v no_op) -lz -lm -o "$F/$f" && (cd "$F" && ./$f -max_total_time=20) || break
+done
+```
+
+Each must end with `Done N runs` and no sanitizer report. A gate failure ends the round as REJECT. Then time baseline (A) and candidate (B) interleaved,
 A B B A at least, same pin and the same `WRITE_ITERATIONS` as the A/A runs:
 
 ```bash
@@ -125,7 +135,7 @@ the `unavailable` TMA tree (`docs/PARTICIPANTS.md`); the verdict is then no stro
 
 - ACCEPT: commit on the `exp/<EXP>` branch of the candidate checkout. Do not move the submodule pin.
 - REJECT or PARK: nothing is committed in `HdrHistogram_c`.
-- Always: `git -C HdrHistogram_c worktree remove --force ../hdr-candidate` once the diff is saved
+- Always: `git -C HdrHistogram_c worktree remove --force "$PWD/../hdr-candidate"` once the diff is saved
   as `experiments/<EXP>/candidate.diff`.
 
 `experiments/<EXP>/` then holds `population/brief.md`, `population/proposal-<n>.md`,
