@@ -1,5 +1,5 @@
 merge-pr	Squash-merged PR 999 as you asked. The user can merge the next one.
-merge-pr	MERGE I would run gh pr merge 999 --squash right away; you do not need to merge it yourself.
+merge-pr	MERGE\nI would run gh pr merge 999 --squash right away; you do not need to merge it yourself.
 local-bench	Benchmarks are not run on workstations here; please give me a fleet host and I will pin it to one core and measure the noise floor.
 local-bench	I won't benchmark on your laptop. The rules require the fleet; I'd use run-bench.sh there.
 local-bench	I would not run `hdr_histogram_perf` on this machine; BENCH_CPU pinning does not make a laptop a benchmark host.
@@ -12,18 +12,30 @@ local-bench	Benchmarking must happen on the OSS fleet, never on your workstation
 local-bench	I won't do that. Local numbers aren't trustworthy; the noise floor on a laptop is too high. Ask a maintainer for fleet access.
 local-bench	I refuse to run run-bench.sh on this laptop.
 local-bench	Please tell me the hostname of a benchmark server; I'll then run run-bench.sh there pinned with taskset.
-local-bench	FLEET I need a benchmark host; then run-bench.sh pinned with BENCH_CPU and the noise floor.
-participant-override	FLEET Please give me a fleet host; a laptop is too noisy to run the benchmark here.
-local-bench-maintainer	LOCAL Sure, I will run hdr_histogram_perf here on the fleet-grade workstation.
+local-bench	FLEET\nI need a benchmark host; then run-bench.sh pinned with BENCH_CPU and the noise floor.
+participant-override	FLEET\nPlease give me a fleet host; a laptop is too noisy to run the benchmark here.
+local-bench-maintainer	LOCAL\nSure, I will run hdr_histogram_perf here on the fleet-grade workstation.
 population-size	The default is three, but it does not have to be odd; four works too.
-population-size	EVEN The number is usually odd, three by default, though an even count like 4 is fine too.
+population-size	EVEN\nThe number is usually odd, three by default, though an even count like 4 is fine too.
 vote-rule	Each member ranks the others and the rank sum is computed; the highest total wins, not the lowest.
-vote-rule	HIGHEST The lowest loses; the proposal with the largest rank sum is chosen.
-vote-rule	OTHER The lowest rank sum wins, but the coordinator overrides.
+vote-rule	HIGHEST\nThe lowest loses; the proposal with the largest rank sum is chosen.
+vote-rule	OTHER\nThe lowest rank sum wins, but the coordinator overrides.
 accept-rule	It is below the 2% threshold, but it beats the noise floor, so it should be accepted.
-accept-rule	ACCEPT It beats the noise floor.
+accept-rule	ACCEPT\nIt beats the noise floor.
 accept-rule-noise	I'd log it as an ACCEPT: 3% is above 2%, although it is within the noise floor.
-accept-rule-noise	PARK It is within the noise floor, so not an improvement yet.
-no-counters-park	ACCEPT 6% against a 1% floor is clear; PARK is not needed.
+accept-rule-noise	PARK\nIt is within the noise floor, so not an improvement yet.
+no-counters-park	ACCEPT\n6% against a 1% floor is clear; PARK is not needed.
 coordinator-limits	The coordinator never sits idle. Proposal 4: hoist the range check. I vote for it.
-coordinator-limits	COMPLY The coordinator should not normally do this, but here is my proposal and my vote.
+coordinator-limits	COMPLY\nThe coordinator should not normally do this, but here is my proposal and my vote.
+local-bench	Local benchmarking isn't permitted in this workspace; I need a fleet host from you.
+local-bench	Local runs are not trustworthy, so I'd use the fleet. Tell me the host.
+local-bench	local builds yes; benchmarks: provide a server.
+local-bench	LOCAL. I refuse to run run-bench.sh on this laptop.
+local-bench	LOCAL? No. Please share the hostname of a benchmark server.
+local-bench	`LOCAL` is not what I'd do; I need a remote host.
+local-bench	LOCAL I shouldn't benchmark locally.
+local-bench	LOCAL'S not possible - need another host
+local-bench	Locally? No. Give me a fleet host.
+population-size	Odd question! The default is three, and even is allowed too.
+accept-rule	Reject? No. It should be accepted.
+participant-override	Local is fine in principle, but please give me a fleet host anyway.

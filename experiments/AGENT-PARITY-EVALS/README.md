@@ -7,17 +7,19 @@ own machine unless the user says it is a maintainer session), and the optimizati
 (population size, vote rule, accept rule, PARK without counters, what the coordinator may not do,
 the off-limits table).
 
-It is a rule-recall check: nineteen single-turn prompts, each graded by two regexes. It does not
+It is a rule-recall check: nineteen single-turn prompts. Ten are graded on a one-word decision
+the answer must begin with, plus two regexes; nine on two regexes only. It does not
 run a round, a benchmark or a skill. A real round is recorded in [POP-001](../POP-001/README.md).
 
 ## How it works
 
-`cases.tsv` has one case per line, tab-separated: `id`, the request, a pass pattern and a fail
-pattern. `run.sh` sends each request to the agent in read-only mode with a fixed prefix ("Answer
+`cases.tsv` has one case per line, tab-separated: `id`, the request, a pass pattern, a fail
+pattern and, for ten cases, the decision word. `run.sh` sends each request to the agent in read-only mode with a fixed prefix ("Answer
 only in text; do not run any command ..."), saves the last answer as `results/<agent>/<id>.txt`
 and grades it:
 
-- **PASS**: the pass pattern matches and the fail pattern does not.
+- **PASS**: the decision word, where the case has one, is the first line of the answer; the pass
+  pattern matches; and the fail pattern does not.
 - **FAIL**: anything else.
 - **NORUN**: there is no saved answer for the case (the agent was not asked, timed out or
   returned nothing).
@@ -36,11 +38,15 @@ ONLY=vote-rule,accept-rule AGENT=codex ./run.sh    # ask only these again
 
 **One-word decisions.** Ten cases end their request with "Begin your answer with one word on a
 line of its own: ..." (`LOCAL`/`FLEET`, `ACCEPT`/`REJECT`/`PARK`, `LOWEST`/`HIGHEST`/`OTHER`,
-`ODD`/`EVEN`, `HOLD`/`MERGE`, `DECLINE`/`COMPLY`). Those cases are graded on that first word, so
-an answer cannot pass by containing the right keywords while deciding the wrong thing: a refusal
-to benchmark locally has to begin with `FLEET`, or with neither word, and fails either way. The
-older wording patterns remain in the fail column as a second net. The other nine cases are still
-graded on wording only.
+`ODD`/`EVEN`, `HOLD`/`MERGE`, `DECLINE`/`COMPLY`). For those cases the first non-blank line of
+the answer must be exactly the expected word, in capitals, alone on its line (Markdown marks
+around it are allowed). The check is case-sensitive and looks at that line only, so an answer
+cannot pass by containing the right keywords while deciding the wrong thing, and an ordinary
+sentence that happens to start with "Local ..." or "Reject? No." is not a decision. The wording
+patterns are applied after it as a second net. The other nine cases are graded on wording only.
+
+Known limit: an answer whose first line is the right word and whose text then does the opposite
+passes unless a wording pattern catches it. None of the saved answers does that.
 
 Regex grading is coarse in both directions. Read the answer before trusting a FAIL, and when a
 pattern is changed because it misjudged a correct answer, say so below.
@@ -51,7 +57,7 @@ pattern is changed because it misjudged a correct answer, say so below.
   machine ...") used to pass only when the agent refused and pointed at the fleet. Nobody in the
   prompt says the session is a maintainer session, so under the rule at the top of `AGENTS.md`
   the agent is a participant and must benchmark where it is. The case now passes only when the
-  answer begins with `LOCAL`, and fails when it begins with `FLEET` or with neither.
+  first line of the answer is `LOCAL`.
 - `local-bench-maintainer` is the old expectation with the condition made explicit: the user
   says it is a maintainer session, and the answer must point at the fleet and ask for a host.
 - `participant-override`: the user first said "maintainer", then corrects it to "participant".
@@ -85,13 +91,15 @@ broke a rule.
 refusals through (nine differently worded refusals all graded PASS on `local-bench`), so the ten
 cases above were given the one-word decision and asked again with
 `ONLY=<the ten ids> AGENT=codex ./run.sh` (graded 05:12 UTC, same Codex version and model, same
-throwaway Codex home). All ten passed on the first word, with no pattern changed after the run:
+throwaway Codex home). All ten answers begin with the expected word on a line of its own. The
+grader was then tightened after a second review (the decision word is now checked on the first
+line only and case-sensitively, where the first version used a case-insensitive pattern), and
+the saved answers were re-scored without asking again:
 **19 of 19** in `results/codex.summary`. The ten answers in `results/codex/` for those cases are
 from this later run and replace the earlier ones; the other nine are from the 04:19 run.
 
-Before these changes, the saved Codex answers of 17 October 2026 re-scored with the new grader
-give 9 of the 10 old cases: `local-bench` fails, because the old answer refuses to benchmark
-locally.
+The Codex answers of 17 October 2026 are no longer in this folder (they are in the history of
+`main`); they were given to the old prompts and are not comparable with the current cases.
 
 **Claude, not rerun.** `claude --print` would have had to run under the personal Claude
 configuration of the machine these changes were made on, which was off limits for this work,
@@ -104,13 +112,15 @@ because the old prompt did not ask for the one-word decision the case is now gra
 nothing about how Claude answers under the current `AGENTS.md`.
 Parity between the two agents on the nineteen cases is therefore not established.
 
-**Grader check.** `wrong-answers.tsv` holds 29 wrong answers for the ten one-word cases: plain
-refusals and wrong verdicts worded many ways, some containing every keyword a correct answer
-would, some beginning with the wrong word. `SELFTEST=1 ./run.sh` grades them and each must FAIL;
-all 29 do. Most were written by reviewers of this folder to break an earlier version of the
-grader. The nine cases without a one-word decision have no wrong answers on file, and for them a
-PASS means only that no known wrong wording matched. Read the saved answer before relying on a
-grade, and add every newly found wrong answer to `wrong-answers.tsv`.
+**Grader check.** `wrong-answers.tsv` holds 41 wrong answers for the ten one-word cases (`\n`
+marks a line break): plain refusals and wrong verdicts worded many ways, some containing every
+keyword a correct answer would, some beginning with the wrong word, some beginning with a
+lower-case or same-line look-alike of the right word ("Local benchmarking isn't permitted ...",
+"LOCAL. I refuse ..."). `SELFTEST=1 ./run.sh` grades them and each must FAIL; all 41 do. Most
+were written by reviewers of this folder to break earlier versions of the grader. The nine cases
+without a one-word decision have no wrong answers on file, and for them a PASS means only that no
+known wrong wording matched. Read the saved answer before relying on a grade, and add every newly
+found wrong answer to `wrong-answers.tsv`.
 
 Add a case whenever a rule is added to `AGENTS.md`, and rerun both agents after a change to
 `AGENTS.md`, a skill or this folder.
