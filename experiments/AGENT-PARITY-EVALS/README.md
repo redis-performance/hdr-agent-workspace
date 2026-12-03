@@ -18,5 +18,6 @@ What this is and is not: a standing-rule parity check, ten single-turn prompts g
 exercise the optimization loop or the skills. The ten cases and the saved answers predate the rules added from
 2026-11-19 on (cpu-perf, TMA) and the loop and participant rules of 2026-12-03, and have not been rerun since
 2026-10-17. In particular `local-bench` was written for the maintainers' fleet rule; under the current
-AGENTS.md a participant session is expected to benchmark locally. Until 2026-12-03 the fail pattern of every
-case was `a^`, which can never match, so only the pass pattern was ever graded.
+AGENTS.md a participant session is expected to benchmark locally, so that case now tests the opposite of the
+rule. The fail pattern of every case is `a^`, which can never match, so only the pass pattern is graded. The
+cases, the grader and the results are unchanged in this commit; they are to be fixed together with a rerun.

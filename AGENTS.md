@@ -63,7 +63,7 @@ accepted state" and it is far behind upstream. It contains exactly:
   with its test).
 
 It does **not** contain the workspace's accepted experiments or anything upstream merged after
-`df64f85` (45 commits on 3 December 2026, releases 0.12.0 and 0.12.1). Those are known results.
+`df64f85` (45 commits as of 3 December 2026, releases 0.12.0 and 0.12.1). Those are known results.
 **Re-doing one is not a new experiment; do not propose them:**
 
 | Off-limits | What it is | Upstream |
@@ -92,14 +92,14 @@ This section is the only definition of the loop and of the accept rule. Other fi
 2. **Coordinator.** The agent session that runs the round. It writes the brief (target, baseline numbers,
    the measured A/A noise floor, constraints, what the experiment log already tried), starts the population,
    tallies the vote and runs the gates. The coordinator never writes a proposal and never votes.
-3. **Population.** N independent proposer agents, N odd, default 3. Each gets only the brief, works without
+3. **Population.** N independent proposer agents, N odd, default 3. Each gets only the brief and read access to the source, works without
    seeing the others, and returns exactly one proposal: hypothesis (one falsifiable sentence), the change,
    the expected effect and where, the risk, and how to prove it wrong. Subagents where the tool has them;
    separate non-interactive runs of the same agent otherwise.
 4. **Vote.** Every population member ranks all proposals except its own, best first, and may raise one
-   blocking objection (correctness or measurement validity) against any proposal. Aggregate by median rank,
-   ties broken by rank sum.
-5. **Agree?** Yes when one proposal has the best median rank outright and carries no blocking objection.
+   blocking objection (correctness or measurement validity) against any proposal. Aggregate by rank sum
+   (lowest wins). With the default three members each proposal gets two ballots.
+5. **Agree?** Yes when one proposal has the lowest rank sum outright and carries no blocking objection.
    Otherwise the proposals go back to the population with the ranks and objections for revision. At most
    two revision rounds; after that the round ends as "no agreement" and is logged.
 6. **Benchmark.** The correctness gate first, then baseline and candidate interleaved in one session,
@@ -125,8 +125,10 @@ This section is the only definition of the loop and of the accept rule. Other fi
   (`hdr_percentile_bench`, compare the `SUMMARY read` K queries/sec). Both are printed by
   `scripts/run-bench.sh`.
 - **Correctness gate**: `ctest --test-dir <checkout>/build/gcc --output-on-failure`, 6 of 6. A
-  change to pointer or index arithmetic also needs the sanitizer build in the `optimize` skill.
-  A failure ends the round as REJECT; broken code is never timed.
+  change to pointer or index arithmetic also needs the sanitizer build, and a change to
+  encode/decode or to the `counts[]` layout also needs a short run of the three fuzzers in
+  `HdrHistogram_c/.clusterfuzzlite/`; both commands are in the `optimize` skill. A failure ends
+  the round as REJECT; broken code is never timed.
 - **Noise floor**: (highest − lowest) / lowest over at least two runs of the same binary, per row
   ([docs/PARTICIPANTS.md](docs/PARTICIPANTS.md#aa-noise-floor)).
 - **Baseline and candidate**: the pinned commit and a `git worktree` of it, built side by side

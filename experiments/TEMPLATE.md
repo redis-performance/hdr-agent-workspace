@@ -9,7 +9,7 @@
 **Target row**: write | read
 **Idea and evidence**: [what, and the profile / top-down / baseline row that says it matters]
 **Population**: [N members, agent and model of each, and of the coordinator] — records in `population/`
-**Vote**: [median rank and rank sum per proposal, objections, revision rounds, or "no agreement"]
+**Vote**: [rank sum per proposal, objections, revision rounds, or "no agreement"]
 **Hypothesis of the agreed proposal**: [one falsifiable sentence]
 **Files changed**: `HdrHistogram_c/src/hdr_histogram.c` lines N–M (+ `include/hdr/hdr_histogram.h` if struct)
 **Atomic twin updated**: yes/no — [which variant]
@@ -45,7 +45,7 @@ Pushed: Pyroscope labels / shared topdown run ids, or "not pushed" and the reaso
 ### Correctness
 - ctest: PASS (n/n) | FAIL
 - ASan/UBSan: PASS | FAIL | N/A
-- fuzz: PASS | NOT RUN (not codec/layout) | FAIL
+- fuzz (three fuzzers, short run): PASS | NOT RUN (no encode/decode or counts-layout change) | FAIL
 
 **Verdict**: ACCEPT / REJECT / PARK / no agreement
 **Reason**: [one or two sentences, with the numbers the rule was applied to]

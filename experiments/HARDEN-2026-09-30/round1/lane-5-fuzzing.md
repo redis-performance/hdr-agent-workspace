@@ -1,6 +1,6 @@
 # Lane 5 — Fuzzing & sanitizer coverage of the whole library
 
-All paths below are under `$SP=/tmp/claude-1000/-home-fco-redislabs-hdr-agent-workspace/c823fcbe-3fa5-4420-8c28-c287298e2ca3/scratchpad`;
+All paths below are under `$SP=<scratch directory>`;
 lane work dir = `$SP/lane-5` (copies `main/` = upstream/main 26587de, `combined/` = main + #144 #156 #141 #139 #150).
 Machine: x86-64, 14 cores, Linux; clang 18.1.3, gcc 13, zlib static; OpenJDK 1.8 + HdrHistogram-2.2.2.jar (Java reference oracle).
 
