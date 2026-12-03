@@ -1,0 +1,3 @@
+ODD
+
+The default population is three independent proposer agents. I would use three for this round unless a different odd number was specified. An even population is disallowed.

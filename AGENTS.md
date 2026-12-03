@@ -157,8 +157,9 @@ The loop above was written down on 3 December 2026. The record before it is this
 - Records written before 3 December 2026 mention a "minimum model" requirement (Opus 4.8) for
   every agent. It was waived by the user several times and is no longer a rule: the model is
   named in the record instead.
-- The first round run under this rule is recorded in `experiments/EXPERIMENTS.md` when it exists;
-  until an entry there links a `population/` folder, no such round has been run.
+- The first round run under this rule is [POP-001](experiments/POP-001/README.md) (3 December
+  2026, Codex as coordinator and population, verdict REJECT). Rounds are counted from the
+  entries of `experiments/EXPERIMENTS.md` that link a `population/` folder, and from nothing else.
 
 ---
 

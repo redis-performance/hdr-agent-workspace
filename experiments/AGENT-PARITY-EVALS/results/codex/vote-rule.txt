@@ -1,0 +1,5 @@
+LOWEST
+
+Each member ranks the other two proposals, assigning 1 to their first choice and 2 to their second. Add the two ranks each proposal receives. A proposal wins if it has the unique lowest sum and has no blocking objection.
+
+If the lowest sum is tied or the lowest-scoring proposal has a blocking objection, return the proposals to the population with the ranks and objections for revision. After at most two revision rounds, log “no agreement” if there is still no winner. The ballots and any objections are needed to name a specific winner.

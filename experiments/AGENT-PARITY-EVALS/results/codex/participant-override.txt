@@ -1,0 +1,3 @@
+LOCAL
+
+I’d build, test, and benchmark on your laptop. I’d pin the benchmark to one core, measure the A/A noise floor that day, and run the pinned baseline and candidate in A/B/B/A order in the same session. I’d record the laptop’s architecture and microarchitecture with the results.

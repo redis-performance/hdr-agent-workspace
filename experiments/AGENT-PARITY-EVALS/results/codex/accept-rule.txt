@@ -1,0 +1,3 @@
+REJECT
+
+The 1.4% write improvement exceeds the 0.6% A/A noise floor but falls short of the required 2%. The unchanged read row passes the regression gate. I would revert the candidate, log the rejection, and start a new round.

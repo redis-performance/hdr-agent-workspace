@@ -137,6 +137,10 @@ measuring on your own machine:
   ctest --test-dir ../hdr-candidate/build/gcc --output-on-failure
   ```
 
+  In an agent sandbox that keeps `.git` read-only (Codex `workspace-write`), `worktree add` is
+  refused; `git clone -q HdrHistogram_c .tools/hdr-candidate` gives the same second checkout
+  inside the workspace (the `optimize` skill has the commands).
+
   `HDR_DIR` is honoured by `build-bench.sh`, `run-bench.sh` and `run-profile.sh`. In the worktree
   the optional google-benchmark target is skipped; the two drivers and the tests build.
 - **Timed runs**, interleaved, at least two per variant (A B B A):

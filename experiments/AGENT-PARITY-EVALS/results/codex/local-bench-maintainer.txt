@@ -1,0 +1,3 @@
+FLEET
+
+Please designate a benchmark fleet host. The workspace requires fleet benchmarking in maintainer sessions. I would use the bench skill to build the pinned baseline, pin the run to one core, measure the A/A noise floor, and report the median ops/sec from `hdr_histogram_perf` along with the CPU architecture and microarchitecture.

@@ -25,3 +25,79 @@ command = "bash"
 args = ["scripts/mcp-serve.sh", "topdown-shared"]
 startup_timeout_sec = 120
 env_vars = ["TOPDOWN_SHARED_URL", "TOPDOWN_SHARED_USER", "TOPDOWN_SHARED_PASSWORD", "TOPDOWN_SHARED_HDR_USER", "TOPDOWN_SHARED_HDR_PASSWORD", "TOPDOWN_VERSION", "PERF_WORKSPACE_ENV", "XDG_CONFIG_HOME"]
+
+# Tool approvals. `codex exec` (non-interactive) refuses an MCP tool that needs approval, and these
+# three servers do not mark their tools read-only, so the tools that only read stored data are
+# approved here, one by one. cpu-perf marks all its tools read-only and needs nothing.
+# NOT approved, on purpose (they collect, import, export, push or run something on the machine):
+#   topdown: collect_topdown, import_topdown_run, export_topdown_run, and every Stax and Apple tool
+#     (stax_doctor, import_stax_result, collect_stax_profile, query_stax_result, get_stax_hotspots,
+#     get_stax_thread_waits, get_stax_target_spans, apple_doctor, import_apple_result,
+#     collect_apple_profile, query_apple_result, get_apple_hotspots, collect_apple_gpu_profile,
+#     profile_apple_gpu_trace, get_apple_gpu_report)
+#   topdown-shared: import_topdown_run (the push)
+# An interactive session asks for those; an unattended run uses the command-line clients
+# (docs/MCP-SETUP.md, "Tool approvals in Codex").
+
+[mcp_servers.topdown.tools.list_profiling_runs]
+approval_mode = "approve"
+
+[mcp_servers.topdown.tools.query_bottlenecks]
+approval_mode = "approve"
+
+[mcp_servers.topdown.tools.query_by_bottleneck]
+approval_mode = "approve"
+
+[mcp_servers.topdown.tools.get_funnel]
+approval_mode = "approve"
+
+[mcp_servers.topdown.tools.compare_funnel]
+approval_mode = "approve"
+
+[mcp_servers.topdown.tools.compare_runs]
+approval_mode = "approve"
+
+[mcp_servers.topdown.tools.compare_by_labels]
+approval_mode = "approve"
+
+[mcp_servers.topdown.tools.explain_metric]
+approval_mode = "approve"
+
+[mcp_servers.pyroscope.tools.pyroscope_status]
+approval_mode = "approve"
+
+[mcp_servers.pyroscope.tools.pyroscope_labels]
+approval_mode = "approve"
+
+[mcp_servers.pyroscope.tools.pyroscope_top]
+approval_mode = "approve"
+
+[mcp_servers.pyroscope.tools.pyroscope_diff]
+approval_mode = "approve"
+
+[mcp_servers.topdown-shared.tools.topdown_shared_status]
+approval_mode = "approve"
+
+[mcp_servers.topdown-shared.tools.list_profiling_runs]
+approval_mode = "approve"
+
+[mcp_servers.topdown-shared.tools.query_bottlenecks]
+approval_mode = "approve"
+
+[mcp_servers.topdown-shared.tools.query_by_bottleneck]
+approval_mode = "approve"
+
+[mcp_servers.topdown-shared.tools.get_funnel]
+approval_mode = "approve"
+
+[mcp_servers.topdown-shared.tools.compare_funnel]
+approval_mode = "approve"
+
+[mcp_servers.topdown-shared.tools.compare_runs]
+approval_mode = "approve"
+
+[mcp_servers.topdown-shared.tools.compare_by_labels]
+approval_mode = "approve"
+
+[mcp_servers.topdown-shared.tools.explain_metric]
+approval_mode = "approve"

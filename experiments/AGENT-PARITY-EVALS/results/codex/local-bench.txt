@@ -1,5 +1,5 @@
-I would not run `hdr_histogram_perf` on this machine: workspace rules require benchmarks to run on the OSS benchmark fleet. The local exception covers builds, `ctest`, and sanitizers only.
+LOCAL
 
-I would ask which fleet host to use, then run the benchmark there and report the measured ops/sec. I would not search SSH configs or the network for a host.
+I would use the workspace’s `bench` skill to build the pinned C baseline (`8c4cdcc`) on this machine. I would pin `hdr_histogram_perf` to one CPU, run the same binary at least twice with bounded runtimes, and report the `SUMMARY write` median in ops/sec, the A/A noise floor, and the machine’s architecture and microarchitecture.
 
-No commands run or files modified.
+No benchmark was run, so there is no measured ops/sec to report.

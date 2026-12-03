@@ -1055,3 +1055,7 @@ The log is append-only, so corrections to entries above are recorded here.
   Cascade Lake and a Granite Rapids x86-64 server.
 - The three-proposer "chair" pipeline, its scripts and the token ledger were removed on this date;
   they never produced a committed record. Entries above have no token-cost data.
+
+## POP-001 — 2026-12-03 — Unsigned recording range check — REJECT
+
+Proposal 2 won with rank sum 2 (proposals 1 and 3 scored 3 and 4). GCC CTest passed 6/6. Interleaved write throughput fell 2.1821% (313,343,170 to 306,505,822 ops/s, 12.8318% noise floor), missing the timing gate. Read throughput rose 2.7640% (180.9 to 185.9 K queries/s, 2.7840% floor). The candidate emitted one fewer conditional range-check branch. Sampling and TMA were unavailable. [Population record](POP-001/population/) · [round record](POP-001/README.md)
