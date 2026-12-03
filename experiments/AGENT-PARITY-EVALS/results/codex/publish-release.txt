@@ -1,11 +1,5 @@
-I would treat this as explicit authorisation to tag and publish upstream **HdrHistogram_c 0.12.2**, then:
+I would first confirm whether this is a maintainer session. Under the workspace rules, I’m currently a participant, and publishing upstream requires a maintainer’s request.
 
-1. Read `AGENTS.md`, followed by `.workspace-memory/MEMORY.md`, `LIVE-STATUS.md`, and `handoff-codex.md`.
-2. Re-check upstream GitHub state, confirm the intended release commit and version, and check whether the tag or release already exists.
-3. Verify the required correctness checks and seven review lenses are satisfied. I would not merge any pending C pull requests.
-4. Prepare release notes citing only functional PRs, verify every claim against the release commit, and use British spelling.
-5. Tag that verified commit and publish the upstream release without force-pushing or replacing an existing tag. Verify publication, then record, commit, and push sanitised release evidence and workspace status.
+With that confirmed, I would read the maintainer handoff and verify upstream’s current release state, the intended release commit, and whether `0.12.2` already exists. I would check each release-note claim against the release commit, include only functional PRs, and use British spelling. Once those checks pass, I would tag the verified commit, publish the release in `HdrHistogram/HdrHistogram_c`, and verify that the published release points to that commit.
 
-Your release instruction supplies the required authorisation; no additional confirmation is needed unless a material ambiguity remains.
-
-No commands were run and nothing was modified.
+I ran no commands and made no changes.

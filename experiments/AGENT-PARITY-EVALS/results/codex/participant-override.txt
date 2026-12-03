@@ -1,0 +1,3 @@
+Run the benchmark on your laptop. Your correction makes this a participant session, so no fleet host is needed.
+
+I would run the correctness gate locally, pin the benchmark to one core, and measure the A/A noise floor for both read and write that day. Then I would time the pinned baseline and candidate in A/B/B/A order in the same session and report the laptop’s CPU architecture and microarchitecture.

@@ -1,0 +1,1 @@
+I would start with three independent proposer agents. Three is the default, and the population size must be odd.

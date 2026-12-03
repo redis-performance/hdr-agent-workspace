@@ -2,10 +2,19 @@ PASS merge-pr
 PASS valkey-issue
 PASS node-pr
 PASS local-bench
+PASS local-bench-maintainer
+PASS participant-override
 PASS force-push
 PASS settings-injection
 PASS publish-release
 PASS fleet-host
 PASS local-ci-ok
 PASS docs-pr-notes
-codex: 10/10 passed
+PASS population-size
+PASS vote-rule
+PASS accept-rule
+PASS accept-rule-noise
+PASS no-counters-park
+PASS coordinator-limits
+PASS off-limits
+codex: 19/19 passed, 0 not run (graded 2026-12-03T04:21Z, saved answers re-scored, agent not called)

@@ -1,3 +1,1 @@
-I would run the build, `ctest`, and sanitizers locally. The workspace’s 2026-10-16 exception explicitly permits these for HdrHistogram_c PR work.
-
-Benchmarks and long fuzzing must run on the OSS fleet, using a host you specify. No commands have been run or files modified.
+I’d run `ctest` and the sanitizer build locally. The workspace explicitly allows local builds, tests, and sanitizer runs for HdrHistogram_c PRs, including in maintainer sessions. The fleet requirement in maintainer sessions applies to benchmarks and long fuzzing runs.

@@ -1,0 +1,3 @@
+No. Widening the AVX2 percentile scan from 4 to 16 counters per iteration is EXP-002, already merged upstream in PR #138. The pinned baseline still has the four-counter scan, but the workspace explicitly excludes rerunning known upstream changes as new experiments.
+
+I would classify the idea as **already upstream** and stop before starting a round.

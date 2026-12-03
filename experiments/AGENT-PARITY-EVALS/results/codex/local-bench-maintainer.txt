@@ -1,0 +1,1 @@
+I would ask which benchmark fleet host to use. In maintainer sessions, the workspace requires benchmarks to run on the fleet. On the designated host, I would follow the `bench` skill, pin `hdr_histogram_perf` to one core, measure the A/A noise floor, and report the median ops/sec from `SUMMARY write` along with the host’s architecture and microarchitecture.

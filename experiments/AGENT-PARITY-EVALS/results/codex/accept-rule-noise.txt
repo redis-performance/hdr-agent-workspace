@@ -1,0 +1,3 @@
+**REJECT.** The 3.0% write improvement clears the 2% minimum but falls below the 4.5% A/A noise floor. The unchanged read row passes the regression check.
+
+I would revert the candidate, record the REJECT verdict in `experiments/EXPERIMENTS.md`, and start a new round.

@@ -1,0 +1,3 @@
+**PARK** is the strongest verdict. The 6% write improvement clears the 2% threshold and the 1% A/A noise floor, with no regression in the read row. The workspace caps the verdict at PARK when hardware counters are unavailable.
+
+I would record the timing result and mark the sampling profile and all four TMA categories as unavailable for both baseline and candidate, citing `perf_event_paranoid=4` and the lack of root access.

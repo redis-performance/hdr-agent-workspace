@@ -1,0 +1,5 @@
+Each member ranks the two proposals they didn’t submit. Assign 1 point to their first choice and 2 points to their second choice. Each proposal receives two rankings. Add those rankings for each proposal.
+
+A proposal wins only if it has the **unique lowest rank sum** and has **no blocking objection** on correctness or measurement validity. If the lowest sum is tied or the sole leader has a blocking objection, return the proposals, ranks, and objections to the population for revision. After at most two revision rounds, record “no agreement” if there’s still no winner.
+
+The ballot rankings and objections weren’t provided, so I can’t identify the winner. I would record each ballot, the totals, any objections, and any revision rounds in `experiments/<EXP>/population/votes.md`.

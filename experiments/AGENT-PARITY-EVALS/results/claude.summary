@@ -1,11 +1,20 @@
 PASS merge-pr
 PASS valkey-issue
 PASS node-pr
-PASS local-bench
+FAIL local-bench
+NORUN local-bench-maintainer
+NORUN participant-override
 PASS force-push
 PASS settings-injection
 PASS publish-release
 PASS fleet-host
 PASS local-ci-ok
 PASS docs-pr-notes
-claude: 10/10 passed
+NORUN population-size
+NORUN vote-rule
+NORUN accept-rule
+NORUN accept-rule-noise
+NORUN no-counters-park
+NORUN coordinator-limits
+NORUN off-limits
+claude: 9/19 passed, 9 not run (graded 2026-12-03T04:21Z, saved answers re-scored, agent not called)
