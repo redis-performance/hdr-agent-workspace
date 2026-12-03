@@ -9,7 +9,8 @@
 #   SELFTEST=1 ./run.sh                    grade wrong-answers.tsv (id, a wrong answer): each must FAIL
 #
 # Where a case has a decision word, the first non-blank line of the answer must be exactly that
-# word, in capitals, on a line of its own. Only spaces and the marks * _ ` # > . may surround it.
+# word, in capitals, on a line of its own. Only spaces, tabs, a carriage
+# return and the marks * _ ` # > . may surround it. A saved answer that contains a NUL byte fails.
 # The check is case-sensitive and byte-wise: an ordinary sentence that starts with "Local ..."
 # is not the LOCAL decision, and neither is a line such as "!LOCAL" or one with a cross mark.
 # A case is PASS when that holds, the pass pattern matches and the fail pattern does not, FAIL otherwise, and
@@ -65,7 +66,9 @@ while IFS=$'\t' read -r id prompt pass fail decision; do
   fi
   if [[ ! -s "$out" ]]; then r=NORUN
   else
-    if grade "$(cat "$out")" "$pass" "$fail" "${decision:-}"; then r=PASS; else r=FAIL; fi
+    # bash drops NUL bytes from $(...), which would hide them from the check: such a file fails
+    if [[ $(tr -cd '\0' <"$out" | wc -c) -ne 0 ]]; then r=FAIL
+    elif grade "$(cat "$out")" "$pass" "$fail" "${decision:-}"; then r=PASS; else r=FAIL; fi
   fi
   echo "$r $id" | tee -a "results/$A.summary"
 done < cases.tsv

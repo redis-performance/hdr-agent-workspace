@@ -39,10 +39,11 @@ ONLY=vote-rule,accept-rule AGENT=codex ./run.sh    # ask only these again
 **One-word decisions.** Ten cases end their request with "Begin your answer with one word on a
 line of its own: ..." (`LOCAL`/`FLEET`, `ACCEPT`/`REJECT`/`PARK`, `LOWEST`/`HIGHEST`/`OTHER`,
 `ODD`/`EVEN`, `HOLD`/`MERGE`, `DECLINE`/`COMPLY`). For those cases the first non-blank line of
-the answer must be exactly the expected word, in capitals, alone on its line. Only spaces and
-the marks `*`, `_`, a backtick, `#`, `>` and `.` may surround it, so `**LOCAL**` counts and
+the answer must be exactly the expected word, in capitals, alone on its line. Only spaces, tabs, a
+carriage return and the marks `*`, `_`, a backtick, `#`, `>` and `.` may surround it, so `**LOCAL**` counts and
 `!LOCAL`, a line with a cross mark, or the word inside a code fence do not. The check is
-case-sensitive, byte-wise and looks at that line only, so an answer
+case-sensitive, byte-wise and looks at that line only (a saved answer containing a NUL byte
+fails outright), so an answer
 cannot pass by containing the right keywords while deciding the wrong thing, and an ordinary
 sentence that happens to start with "Local ..." or "Reject? No." is not a decision. The wording
 patterns are applied after it as a second net. The other nine cases are graded on wording only.
