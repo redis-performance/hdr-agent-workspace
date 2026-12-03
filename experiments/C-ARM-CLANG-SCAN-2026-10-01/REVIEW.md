@@ -48,7 +48,7 @@ unroll control, rather than relying on an accidental source refactoring effect.
 
 > Minimum model: Opus 4.8 (`claude-opus-4-8`) for every agent in every phase.
 
-The [upstream review skill](../../.claude/skills/review-hdrhistogram.md) says:
+The [upstream review skill](../../.claude/skills/review-hdrhistogram/SKILL.md) says:
 
 > Call a change "merge-ready" only when all gates pass and no ❌ remains.
 

@@ -68,7 +68,7 @@ Optimization PRs from the fork `fcostaoliveira/HdrHistogram_c` → upstream
 EXP), PR from the fork to `HdrHistogram/HdrHistogram_c`. PR body MUST include a before/after
 benchmark table (ops/sec write, throughput read) + a "Steps to reproduce" block using the
 in-repo `hdr_histogram_perf` / `hdr_percentile_bench`. Open ONLY after
-`.claude/skills/review-hdrhistogram.md` returns MERGE-READY.
+`.claude/skills/review-hdrhistogram/SKILL.md` returns MERGE-READY.
 
 If a fine-grained PAT can't open the PR ("Resource not accessible by personal access token"),
 clear the env tokens for that one command and fall back to the stored OAuth login:

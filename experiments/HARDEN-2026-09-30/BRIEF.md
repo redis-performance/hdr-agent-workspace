@@ -22,9 +22,9 @@ Also try `-DHDR_LOG_REQUIRED=DISABLED` (logging/zlib off) where relevant.
 Fuzzers live in `.clusterfuzzlite/` (libFuzzer targets: hdr_decode_fuzzer, hdr_record_fuzzer,
 log_reader_fuzzer; build with clang `-fsanitize=fuzzer,address,undefined`).
 
-## Context you MUST read first (workspace = /home/fco/redislabs/hdr-agent-workspace)
+## Context you MUST read first (workspace = <workspace>)
 - `.workspace-memory/check-open-prs-before-raising.md` — never re-raise a tracked item.
-- `.workspace-memory/hdr-review-mo.md` and `.claude/skills/review-hdrhistogram.md` — the
+- `.workspace-memory/hdr-review-mo.md` and `.claude/skills/review-hdrhistogram/SKILL.md` — the
   maintainer's review M.O. and the A1–A6 correctness traps.
 - `.workspace-memory/mikeb01-comment-style.md` — terse comments only.
 - `experiments/PR-REVIEW-2026-09-29/README.md` — last review round; what's already known.

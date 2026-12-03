@@ -55,6 +55,6 @@ axes[2].annotate("C's batch API is slowest\n(iterator walks every bucket;\nslowe
                  arrowprops=dict(arrowstyle="->", color="#b2182b"))
 
 fig.tight_layout(rect=[0, 0.02, 1, 0.90])
-out = "/home/fco/redislabs/hdr-agent-workspace/experiments/RACE-baseline/race-gnr1-2026-07-02.png"
+out = __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "race-gnr1-2026-07-02.png")
 fig.savefig(out, dpi=140)
 print("wrote", out)

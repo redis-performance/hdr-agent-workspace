@@ -1,3 +1,8 @@
+---
+name: review-hdrhistogram
+description: Adversarial upstream-merge review of an HdrHistogram_c change, modelled on the maintainer's review history. Use before a change is proposed to HdrHistogram/HdrHistogram_c; it is not part of the optimization loop.
+---
+
 # Skill: review-hdrhistogram (adversarial upstream-merge review)
 
 Review a HdrHistogram_c change for **upstream merge-readiness** against

@@ -11,10 +11,6 @@ experiments/**/profile-results/*.data
 # Local claude settings (credentials, env vars) — never commit
 .claude/settings.local.json
 
-# Agent run logs (raw stderr from llm-call.py)
-experiments/**/proposals/**/*.log
-experiments/**/variants/**/*.log
-
 # Editor
 .vscode/
 *.swp

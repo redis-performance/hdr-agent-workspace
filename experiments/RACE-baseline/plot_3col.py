@@ -70,6 +70,6 @@ for ax, (title, d) in zip(axes, data.items()):
     ax.legend(loc="upper left", fontsize=8.5, framealpha=0.9)
 
 fig.tight_layout(rect=[0, 0.03, 1, 0.90])
-out = "/home/fco/redislabs/hdr-agent-workspace/experiments/RACE-baseline/race3col-gnr1-2026-07-02.png"
+out = __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "race3col-gnr1-2026-07-02.png")
 fig.savefig(out, dpi=140)
 print("wrote", out)

@@ -1,6 +1,6 @@
 # Adversarial review gates
 
-This applies `.claude/skills/review-hdrhistogram.md` to the commit-specific heads
+This applies `.claude/skills/review-hdrhistogram/SKILL.md` to the commit-specific heads
 in [the verdict table](README.md#final-commit-specific-verdicts). PASS means the
 scoped change passed that check; it does not certify every pre-existing path.
 

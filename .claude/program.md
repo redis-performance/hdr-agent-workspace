@@ -3,8 +3,10 @@
 Agent-readable catalogue of optimization techniques for HdrHistogram_c, organized by
 tier and expected gain. Inspired by AutoKernel's `program.md` (arXiv:2603.21331).
 
-Read this before each experiment. After profiling, use **Bottleneck Classification**
-to pick the right tier. Symbol/line references are to
+Read this before a round of the loop in [AGENTS.md](../AGENTS.md#the-optimization-loop); it is
+input for the brief and the proposals, not a rule. After profiling, use **Bottleneck Classification**
+to pick the right tier. "Expected" gains in the tier headings are guesses made on 2026-07-01, not
+measurements. Symbol/line references are to
 `HdrHistogram_c/src/hdr_histogram.c` unless noted.
 
 Use the mandatory [per-session performance MCP workflow](../docs/PERFORMANCE-MCP.md)
@@ -16,8 +18,7 @@ before choosing a technique or interpreting a profile.
 > worth more**, but read-path wins are still landable. Atomic variants exist for the
 > multi-threaded recorder and MUST be kept in lock-step with the plain variants.
 
-> **Upstream gate.** Every candidate must pass `.claude/skills/review-hdrhistogram.md`
-> before a PR. The maintainer (@mikeb01) values: small single-purpose diffs, project
+> **Before going upstream** (maintainers; AGENTS.md): the `review-hdrhistogram` skill. The maintainer (@mikeb01) values: small single-purpose diffs, project
 > style (he will re-style otherwise — see PR #133), portability via macros + scalar
 > fallback, no signed-shift UB, and correctness across decoded/offset histograms.
 
@@ -113,25 +114,26 @@ round-trip + ABI expectations; this is a public header.
 
 ---
 
-## Tier 5 — Dense counts[] Read Scan (expected: read-path 30–90%) — partly LANDED
+## Tier 5 — Dense counts[] Read Scan (expected: read-path 30–90%) — done upstream, OFF-LIMITS
+
+Everything in this tier (5a to 5e) is merged upstream. 5a is in the pinned baseline; 5b to 5e
+are not, and are off-limits for new experiments (AGENTS.md). Kept as a record.
 
 `get_value_from_idx_up_to_count` is the only dense linear scan over `counts[]`
-(~1440 entries for a 1ns–1s, 2-sig-fig config). Called once per percentile query.
+(3,072 entries for `hdr_init(1, 1e9, 2)`; 23,552 for the read driver's `hdr_init(1, 3.6e9, 3)`). Called once per percentile query.
 
 ### 5a. AVX2 vectorized prefix-sum — ✅ LANDED (PR #134), later superseded
 Process 4×int64/iteration, scalar fallback under `#if defined(__AVX2__)`, `-mavx2` on
 this file only. Merged, but see 5b/5d.
 
-### 5d. Widen the AVX2 scan to 16 int64/iter — ✅ ACCEPTED in workspace (EXP-002)
+### 5d. Widen the AVX2 scan to 16 int64/iter — EXP-002, merged upstream as #138, not in the pin
 The #134 AVX2 loop reduces + `_mm_extract_epi64` (×2) + branches every 4 elements.
 Accumulate 16 int64/iter (4×256-bit) in a `__m256i`, reduce to a scalar block sum once
 per 16 → the GPR extracts + early-exit branch run 4× less often. **Read +137% (gcc) /
 +144% (clang)** on Cascade Lake, percentile results bit-identical, scalar fallback +
-uint64 hardening intact. Submodule branch `perf/avx2-percentile-scan-widen16`. Upstream
-held pending #137 (which would remove the AVX2 path entirely for a portable scalar
-block-sum — a head-to-head is the next question).
+uint64 hardening intact. Fork branch `perf/avx2-percentile-scan-widen16`.
 
-### 5b. Portable block-summed scan (drops the AVX2 dispatch) — proposed (PR #137)
+### 5b. Portable block-summed scan — merged upstream as #137 (as the non-AVX2 fallback), not in the pin
 Sum a fixed block (`BLK=4`) then test the running total once per block; the precise
 per-element walk runs only for the crossing block. Removes `<immintrin.h>`, the
 `target("avx2")` function, the dispatch machinery and the per-call
@@ -140,10 +142,10 @@ per-element walk runs only for the crossing block. Removes `<immintrin.h>`, the
 was the exact regression flagged on #137. Any direct `counts[idx]` read needs the
 rotated-layout fallback.
 
-### 5c. Single-pass `hdr_value_at_percentiles`
+### 5c. Single-pass `hdr_value_at_percentiles` — EXP-006/007, merged upstream as #140/#141, not in the pin
 Compute multiple percentiles in one scan instead of one scan per percentile.
 
-### 5e. Software-prefetch counts[] ahead of the scan — ✅ ACCEPTED (EXP-003/004)
+### 5e. Software-prefetch counts[] ahead of the scan — EXP-003/004, merged upstream as #139, not in the pin
 After 5d the widened scan is load-latency bound. `_mm_prefetch(&counts[idx+64], _MM_HINT_T0)`
 (4 iters / 512 B ahead) hides L2/L3 latency: read **gcc +8% (both µarchs), clang neutral (Cascade
 Lake) → +5.7% (Granite Rapids)** — portable, clang never regresses, write control flat, results
@@ -163,27 +165,28 @@ hot mispredict — don't sprinkle blindly (the maintainer dislikes noise).
 
 ---
 
-## Landed / In-flight upstream (do not re-propose; build on top)
+## Upstream state (checked 2026-12-03; do not re-propose)
 
-| PR | State | Change |
-|----|-------|--------|
-| #134 | MERGED | AVX2 vectorized percentile prefix-sum |
-| #135 | MERGED | bypass `normalize_index` when offset == 0 |
-| #136 | MERGED | single unsigned bounds check on the record path |
-| #133 | CLOSED → maintainer re-applied | guarded stores in `update_min_max` (style variant landed) |
-| #137 | OPEN | portable block-summed scan + single-pass percentiles (offset-aware fallback restored) |
+| PR | State | In the pinned baseline `8c4cdcc`? | Change |
+|----|-------|---|--------|
+| #134 | merged | yes | AVX2 vectorized percentile prefix-sum |
+| #135 | merged | yes | bypass `normalize_index` when offset == 0 |
+| #136 | merged | yes | single unsigned bounds check on the record path |
+| #133 | closed; maintainer's variant applied | yes | guarded stores in `update_min_max` |
+| #137 | merged | no | portable block-summed scan, offset-safe dispatch |
+| #138, #139 | merged | no | widened AVX2 scan, prefetch |
+| #140, #141 | merged | no | single-pass and blocked `hdr_value_at_percentiles` |
+| #158, #167 | merged | no | AVX2 scan count assumption; AArch64 Clang unroll control |
 
-See `.workspace-memory/hdr-upstream-prs.md` for the full lineage.
+The full off-limits table is in AGENTS.md.
 
 ---
 
 ## Known Non-Starters (do not retry)
 
-_Starting fresh. Add failed experiments here as discovered, with the measured reason._
-
 | Technique | Why it didn't work |
 |-----------|--------------------|
-| Manual fusion of `counts_index_for` (Tier 1a, EXP-001) | gcc +5.9% but **clang −12.1%** (gnr1, same-session A/B). Result is bit-identical (read `sink` equal), so it's a pure codegen effect: clang already scheduled the original 3-helper chain better, and folding to `(bucket_index<<shcm)+(value>>(bucket_index+um))` fights its scheduler. Portable regression → reject. Only a `__GNUC__ && !__clang__`-gated form would be neutral-or-better, but a gcc-only micro-opt isn't worth the portability cost for upstream. Do not re-propose unfused/ungated. |
+| Manual fusion of `counts_index_for` (Tier 1a, EXP-001) | gcc +5.9% but **clang −12.1%** (Granite Rapids, same-session A/B; raw output not retained). Result is bit-identical (read `sink` equal), so it's a pure codegen effect: clang already scheduled the original 3-helper chain better, and folding to `(bucket_index<<shcm)+(value>>(bucket_index+um))` fights its scheduler. Portable regression → reject. Only a `__GNUC__ && !__clang__`-gated form would be neutral-or-better, but a gcc-only micro-opt isn't worth the portability cost for upstream. Do not re-propose unfused/ungated. |
 
 > **Measurement discipline.** Measure base vs patch back-to-back in the SAME session,
 > ≥2 samples. A delta that differs wildly between gcc and clang on the same path is the

@@ -14,4 +14,4 @@ TESTEOF
 echo "tip: $(git rev-parse --short HEAD) $(go version)"
 go test -count=1 -v -run 'TestProbe' . 2>&1 | head -80
 REMOTE
-} | ssh -i ~/.ssh/benchmarksredislabsus-east-1.pem -o BatchMode=yes "$HOST" 'bash -s'
+} | ssh ${FLEET_SSH_KEY:+-i "$FLEET_SSH_KEY"} -o BatchMode=yes "$HOST" 'bash -s'

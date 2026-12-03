@@ -28,4 +28,4 @@ Examples:
 ```
 
 Applied to all open C PRs on 2026-08-28 (comment-only force-pushes). Encoded in
-`.claude/CLAUDE.md` Rules and `.claude/skills/review-hdrhistogram.md` Style checklist.
+`.claude/CLAUDE.md` Rules and `.claude/skills/review-hdrhistogram/SKILL.md` Style checklist.

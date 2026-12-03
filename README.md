@@ -3,14 +3,25 @@
 Performance-optimization workspace for [HdrHistogram_c](https://github.com/HdrHistogram/HdrHistogram_c) —
 the C implementation of HdrHistogram (high-dynamic-range histograms).
 
-Goal: push the `hdr_record_value` write path and the `hdr_value_at_percentile` read path
-beyond their current baseline through profiled, evidence-based changes — every one
-pre-cleared for upstream merge by an **adversarial review** modeled on the project
-maintainer's real review M.O. Every experiment is logged; failures are as valuable as wins.
+It holds the benchmark harness, the rules and the record for measured optimisation of the
+`hdr_record_value` write path and the `hdr_value_at_percentile` read path, and the maintainers'
+record of hardening, upstream pull requests and releases for the C, Go and Rust ports.
 
-> **Minimum model: Opus 4.8** for every agent in every phase.
-> **Public repo:** no secrets, credentials, tokens, private IPs, customer names, Slack, or
-> ticket references anywhere in this tree.
+**Rules for agents and people: [AGENTS.md](AGENTS.md).** It defines the optimization loop
+(idea, coordinator, population, vote, benchmark, second verification, record) and the accept
+rule, and nothing else restates them. Not a maintainer? Start with
+[docs/PARTICIPANTS.md](docs/PARTICIPANTS.md): you benchmark on your own machine.
+
+> **Public repo:** no secrets, credentials, tokens, private IPs, e-mail addresses, customer names,
+> Slack, or ticket references anywhere in this tree.
+
+> **What a fresh clone builds.** The `HdrHistogram_c` submodule is pinned to `8c4cdcc`, which is
+> behind upstream and does not contain the read-path experiments described below (EXP-002 to
+> EXP-007, merged upstream as #138 to #141). Those are off-limits for new experiments; the list is
+> in [AGENTS.md](AGENTS.md#the-pinned-baseline-and-what-is-off-limits).
+
+The sections below are dated status reports. Each says when it was written; pull-request states
+were last checked against GitHub on 3 December 2026.
 
 ---
 
@@ -26,7 +37,7 @@ This investigation does not change optimization acceptance counts.
 
 **Go status, 2026-10-08:** **[hdrhistogram-go v1.4.0](https://github.com/HdrHistogram/hdrhistogram-go/releases/tag/v1.4.0) is released**
 at upstream `master` `687f303`. It ships the sparse [`PackedHistogram`](https://github.com/HdrHistogram/hdrhistogram-go/pull/75)
-(~0.3 KB instead of 184 KB per lightly populated histogram), multi-percentile queries 3.4-5.7x faster than v1.3.0
+(~0.3 KB instead of 184 KB per lightly populated histogram), the map multi-percentile query 4.2x to 5.7x faster than v1.3.0
 ([#115](https://github.com/HdrHistogram/hdrhistogram-go/pull/115), [#116](https://github.com/HdrHistogram/hdrhistogram-go/pull/116)),
 and fixes for hostile decoding, total-count overflow, negative values and huge-count percentiles. Session record and open
 follow-ups: [GO-MAINTAINER-2026-10-07](experiments/GO-MAINTAINER-2026-10-07/STATUS.md); release notes:
@@ -63,7 +74,7 @@ records compiler, QoS, cache-size, and working-set controls.
 ## Cross-language comparison — C / Go / Rust / Java
 
 The **same** log-normal workload run through each HdrHistogram port on one core of an
-**Intel Xeon 6972P** (Granite Rapids), host-optimized build, kbest. Higher is better.
+**Granite Rapids x86-64 server**, host-optimized build, kbest. Higher is better.
 Full methodology + runnable harnesses: [`experiments/CROSS-LANG/`](experiments/CROSS-LANG/RESULTS.md).
 
 ![C / Go / Rust / Java on Granite Rapids](experiments/CROSS-LANG/cross-lang-granite-rapids.png)
@@ -71,7 +82,7 @@ Full methodology + runnable harnesses: [`experiments/CROSS-LANG/`](experiments/C
 | Operation | C | Go | Rust | Java |
 |-----------|----:|----:|----:|----:|
 | **write** · varied (real ingestion) | 415 M/s | 303 M/s | 380 M/s | **435 M/s** |
-| **read** · single percentile | **767 K/s** | 764 K/s | 508 K/s | 504 K/s |
+| **read** · single percentile | **767 K/s** | 764 K/s | 504 K/s | 508 K/s |
 
 **Reads** split two ways: C's AVX2 scan and Go v1.3.0's blocked skip-scan lead (~1,300 ns);
 Rust's generic `Counter` widening and Java's iterator-based percentile trail (~1,980 ns).
@@ -82,33 +93,30 @@ Java has none, so a fair single-call comparison isn't possible.
 
 ---
 
-## Upstream PRs — cross-port status (Go updated 2026-10-08; C/Rust snapshot 2026-09-21)
+## Upstream PRs — cross-port status (C and Rust checked 2026-12-03; Go as of 2026-10-08)
 
-Optimizations proposed to all three ports from this workspace. Every change is
-benchmarked (same-session A/B) and byte-identical-verified before it's opened.
-
-**Historical tally (2026-09-21):** **C** — **11 merged** (#134/#135/#136 perf · #137 scalar scan + offset-safe dispatch · #145/#146/#147/#148/#153 hardening · #151 review automation · #152 CI), 11 open (4 perf #138–#141 · #144 CI · #149/#154/#155/#156/#157 hardening · packed #150), 1 closed. **Rust** — 2 merged (#138, #140), 1 open (packed #154), 2 closed (#139, #153). **Go (updated 2026-10-08)** — #75–#76, #78–#83, #103, #105, #108, #109, #112 and #114–#117 merged since that snapshot and released as **v1.4.0**; only external #23 open.
+Changes proposed to the three ports from this workspace.
 
 ### C — [HdrHistogram/HdrHistogram_c](https://github.com/HdrHistogram/HdrHistogram_c) (fork `fcostaoliveira/HdrHistogram_c`)
+
+Every pull request listed here is merged except #133. Upstream has released 0.12.0 (2026-10-02)
+and 0.12.1 (2026-10-16). None of #137 and later is in the commit this workspace pins.
+
 | PR | State | What |
 |----|-------|------|
-| [#134](https://github.com/HdrHistogram/HdrHistogram_c/pull/134) | **MERGED** | AVX2 vectorized prefix-sum in the percentile scan (read) |
-| [#135](https://github.com/HdrHistogram/HdrHistogram_c/pull/135) | **MERGED** | bypass `normalize_index` on the record hot path when offset==0 (write) |
-| [#136](https://github.com/HdrHistogram/HdrHistogram_c/pull/136) | **MERGED** | single unsigned bounds check on the record path (write) |
-| [#133](https://github.com/HdrHistogram/HdrHistogram_c/pull/133) | re-applied | guarded stores in `update_min_max` (maintainer's style variant) |
-| [#138](https://github.com/HdrHistogram/HdrHistogram_c/pull/138) | **OPEN** ✅ CI green | widen AVX2 percentile scan 4→16/iter — read +137%/+144% |
-| [#139](https://github.com/HdrHistogram/HdrHistogram_c/pull/139) | **DRAFT** (stacked on #138) | prefetch `counts[]` — read +8% (2 µarchs) |
-| [#140](https://github.com/HdrHistogram/HdrHistogram_c/pull/140) | **OPEN** ✅ CI green | single-pass `hdr_value_at_percentiles` (+ offset test) — batch +599% |
-| [#141](https://github.com/HdrHistogram/HdrHistogram_c/pull/141) | **OPEN** (stacked on #140) | blocked skip-scan for the batch fast path — batch **+134%** on top of #140 (2.34×) |
-| [#137](https://github.com/HdrHistogram/HdrHistogram_c/pull/137) | **OPEN** ⚠️ conflicts | portable block-sum (drops AVX2) + single-pass batch — overlaps #138/#139/#140 |
-
-Plus the packed review surfaced **5 dense-hardening fixes** (all **OPEN**):
-[#145](https://github.com/HdrHistogram/HdrHistogram_c/pull/145) bucket-config shift overflow ·
-[#146](https://github.com/HdrHistogram/HdrHistogram_c/pull/146) V1/V2 decode heap OOB ·
-[#147](https://github.com/HdrHistogram/HdrHistogram_c/pull/147) mean/count OOB ·
-[#148](https://github.com/HdrHistogram/HdrHistogram_c/pull/148) top-bucket overflow ·
-[#149](https://github.com/HdrHistogram/HdrHistogram_c/pull/149) iterator overflow — and the sparse
-variant [**#150**](https://github.com/HdrHistogram/HdrHistogram_c/pull/150) (see [Sparse / packed histogram](#sparse--packed-histogram--the-memory-feature-2026-08)).
+| [#134](https://github.com/HdrHistogram/HdrHistogram_c/pull/134) | merged 2026-06-28 | AVX2 vectorized prefix-sum in the percentile scan (read) |
+| [#135](https://github.com/HdrHistogram/HdrHistogram_c/pull/135) | merged 2026-06-28 | bypass `normalize_index` on the record hot path when offset==0 (write) |
+| [#136](https://github.com/HdrHistogram/HdrHistogram_c/pull/136) | merged 2026-06-28 | single unsigned bounds check on the record path (write) |
+| [#133](https://github.com/HdrHistogram/HdrHistogram_c/pull/133) | closed; the maintainer applied his own variant | guarded stores in `update_min_max` |
+| [#137](https://github.com/HdrHistogram/HdrHistogram_c/pull/137) | merged 2026-09-18 | portable block-summed scalar scan and offset-safe dispatch |
+| [#138](https://github.com/HdrHistogram/HdrHistogram_c/pull/138) | merged 2026-09-29 | widen the AVX2 percentile scan 4→16 per iteration (EXP-002) |
+| [#139](https://github.com/HdrHistogram/HdrHistogram_c/pull/139) | merged 2026-09-30 | prefetch `counts[]` ahead of the scan (EXP-003/004) |
+| [#140](https://github.com/HdrHistogram/HdrHistogram_c/pull/140) | merged 2026-09-30 | single-pass `hdr_value_at_percentiles` (EXP-006) |
+| [#141](https://github.com/HdrHistogram/HdrHistogram_c/pull/141) | merged 2026-09-30 | blocked skip-scan for the batch path (EXP-007) |
+| [#158](https://github.com/HdrHistogram/HdrHistogram_c/pull/158), [#167](https://github.com/HdrHistogram/HdrHistogram_c/pull/167) | merged 2026-10-01, 2026-10-02 | non-negative counts in the AVX2 scan; no crossing-loop unrolling on non-Apple AArch64 Clang |
+| [#145](https://github.com/HdrHistogram/HdrHistogram_c/pull/145)–[#149](https://github.com/HdrHistogram/HdrHistogram_c/pull/149), #153–#157, #159, #162, #168 | merged 2026-09-14 to 2026-10-02 | hardening found by the packed review and by fuzzing |
+| [#150](https://github.com/HdrHistogram/HdrHistogram_c/pull/150) | merged 2026-10-01 | sparse variant (see [Sparse / packed histogram](#sparse--packed-histogram--the-memory-feature-2026-08)) |
+| #175–#178, #183, #184 | merged 2026-10-16 | empty-histogram and percentile edge fixes (0.12.1) |
 
 ### Go — [HdrHistogram/hdrhistogram-go](https://github.com/HdrHistogram/hdrhistogram-go) (fork `fcostaoliveira/hdrhistogram-go`)
 | PR | State | What |
@@ -150,10 +158,10 @@ variant [**#150**](https://github.com/HdrHistogram/HdrHistogram_c/pull/150) (see
 | [#139](https://github.com/HdrHistogram/HdrHistogram_rust/pull/139) | ⛔ **CLOSED** — superseded by #140 | iterate `counts[]` to elide bounds checks — read +5% (subsumed) |
 | [#140](https://github.com/HdrHistogram/HdrHistogram_rust/pull/140) | ✅ **MERGED** | chunked skip-scan in `value_at_quantile` — read **+63%**, batch **+65%** (supersedes #139) |
 | [#153](https://github.com/HdrHistogram/HdrHistogram_rust/pull/153) | ⛔ **CLOSED** — superseded by #154 | PackedHistogram on a stale fork base; reopened clean on `main` |
-| [#154](https://github.com/HdrHistogram/HdrHistogram_rust/pull/154) | **OPEN** ✅ CI 17/17 | **PackedHistogram** — sparse memory variant ([details](#sparse--packed-histogram--the-memory-feature-2026-08)) |
+| [#154](https://github.com/HdrHistogram/HdrHistogram_rust/pull/154) | open (checked 2026-12-03) | **PackedHistogram** — sparse memory variant ([details](#sparse--packed-histogram--the-memory-feature-2026-08)) |
 
 **Cross-port race + charts:** [`experiments/RACE.md`](experiments/RACE.md). Adversarial PR reviews
-(3 reusable skills — `review-hdrhistogram`, `hdr-reviewer-go`, `hdr-reviewer-rust`) caught 2 real
+(three review skills: `review-hdrhistogram`, `hdr-reviewer-go`, `hdr-reviewer-rust`) caught 2 real
 Go bugs pre-merge; see [`experiments/GO-PR-REVIEW-2026-07-02.md`](experiments/GO-PR-REVIEW-2026-07-02.md).
 Full PR lineage: [`.workspace-memory/hdr-upstream-prs.md`](.workspace-memory/hdr-upstream-prs.md).
 
@@ -169,9 +177,9 @@ Rust didn't — so this workspace added one to each, **byte-identical on the wir
 
 | Port | PR | Memory win | Read path (sparse) | Verification | CI |
 |------|----|-----------|--------------------|--------------|-----|
-| **C** | [#150](https://github.com/HdrHistogram/HdrHistogram_c/pull/150) | 36×–1309× | blocked scan | 100% reachable lines · 3-mode libFuzzer · ASan/UBSan | — |
+| **C** | [#150](https://github.com/HdrHistogram/HdrHistogram_c/pull/150), merged | 36×–1309× | blocked scan | 100% reachable lines · 3-mode libFuzzer · ASan/UBSan | — |
 | **Go** | [#75](https://github.com/HdrHistogram/hdrhistogram-go/pull/75) | 36×–1308× | **1.3–2.5× faster** than dense | 100% reachable · differential + hostile fuzz · `-race` | ✅ 17/17 |
-| **Rust** | [#154](https://github.com/HdrHistogram/HdrHistogram_rust/pull/154) | up to 2355× | width-specialized blocked scan | 98.7% lines / 100% reachable · 2 fuzzers · clippy | ✅ 17/17 |
+| **Rust** | [#154](https://github.com/HdrHistogram/HdrHistogram_rust/pull/154), open | up to 2355× | width-specialized blocked scan | 98.7% lines / 100% reachable · 2 fuzzers · clippy | ✅ 17/17 |
 
 **Design (all three):** a sorted virtual-index vector + **adaptive 1/2/4/8-byte counts**, reusing
 the dense bucket geometry; the standard **V2 (compressed) wire format is byte-identical** to the
@@ -283,88 +291,60 @@ unverifiable leads deliberately excluded). This is *why* each port is worth opti
 
 ---
 
-## Optimization Pipeline
+## The optimization loop
 
-Population-based selection AND implementation, inspired by AutoKernel (arXiv:2603.21331),
-extended with an adversarial upstream-merge review gate.
+Defined in one place: [AGENTS.md, "The optimization loop"](AGENTS.md#the-optimization-loop).
+In short: one idea, a coordinator, a population of three independent proposers, a ranked vote,
+a benchmark against the same-day A/A noise floor, a second verification by profile or top-down
+breakdown, and a record under `experiments/<EXP>/population/`. The coordinator's procedure and
+the commands are in the `optimize` skill.
 
-```
-PROFILE (write|read) → classify bottleneck → pick tier from program.md
-        │
-        ▼
-  SELECTION — 3 proposers (opus-a/b/c) → chair picks winning hypothesis
-        │
-        ▼
-  IMPLEMENTATION — 3 variants in parallel → each git-applied, ctest'd, benched → best wins
-        │
-        ▼
-  MULTI-STAGE VERIFY — ctest → ASan/UBSan → fuzz (codec/layout)
-        │
-        ▼
-  STEP 1 BENCHMARK (write+read, gcc+clang, same-session)
-        │
-        ▼
-  STEP 2 PROFILE (classify new bottleneck)
-        │
-        ▼
-  ADVERSARIAL REVIEW (review-hdrhistogram) → must be MERGE-READY to PR
-        │
-   ┌────┴────┐
- ACCEPT    REJECT
- commit    git checkout
- in submod  + Known Non-Starters
-        │
-   log to EXPERIMENTS.md + token-ledger.tsv
-```
+What has and has not been run under it is stated in
+[AGENTS.md, "What ran before this rule"](AGENTS.md#what-ran-before-this-rule): EXP-001 to EXP-007
+were single-agent experiments, and the scripted three-proposer "chair" pipeline this page used to
+describe never produced a record and was removed.
 
-Two-step validation is mandatory before accepting any change:
-
-| Step | Tool | Signal |
-|------|------|--------|
-| 1 — Benchmark | `hdr_histogram_perf` / `hdr_percentile_bench` | ops/sec (write), throughput (read) |
-| 2 — Profile | `scripts/run-profile.sh` (`perf record --call-graph dwarf` + `perf report` + `perf stat`) | hot symbols, % CPU, IPC, branch/cache miss |
-
-Plus: an adversarial review (`.claude/skills/review-hdrhistogram.md`) gates every upstream PR.
+A review modelled on the upstream maintainer's history is a separate step before a change is
+proposed upstream ([AGENTS.md, "Before going upstream"](AGENTS.md#before-going-upstream)).
 
 ---
 
 ## Workspace Layout
 
 ```
-HdrHistogram_c/                 submodule — fork fcostaoliveira/HdrHistogram_c (upstream remote = HdrHistogram/…) — FOCUS
-  src/hdr_histogram.c           primary target — record/value/percentile hot paths
-HdrHistogram_rust/              submodule — fork fcostaoliveira/HdrHistogram_rust (cross-port reference)
-hdrhistogram-go/                submodule — upstream HdrHistogram/hdrhistogram-go (cross-port reference)
-  include/hdr/hdr_histogram.h   public struct + API (struct-layout changes)
-  test/hdr_histogram_perf.c     immutable WRITE-path driver
-  test/hdr_percentile_bench.c   immutable READ-path microbench
+HdrHistogram_c/                 submodule, fork fcostaoliveira/HdrHistogram_c, pinned at 8c4cdcc: the target
+  src/hdr_histogram.c           record / percentile hot paths
+  include/hdr/hdr_histogram.h   public struct and API
+  test/hdr_histogram_perf.c     immutable write-path driver
+  test/hdr_percentile_bench.c   immutable read-path driver
+HdrHistogram_rust/              submodule, fork fcostaoliveira/HdrHistogram_rust (reference)
+hdrhistogram-go/                submodule, fork fcostaoliveira/hdrhistogram-go at upstream v1.4.0 (reference)
+AGENTS.md                       the rules, the loop, the pinned baseline and what is off-limits
+docs/
+  PARTICIPANTS.md               working here on your own machine
+  MCP-SETUP.md, PERFORMANCE-MCP.md, TMA-REPORTING.md, PYROSCOPE.md, TOPDOWN-SHARED.md, BASELINES.md
 experiments/
   EXPERIMENTS.md                append-only log
-  SUMMARY.md                    status table (keep README counts in sync)
-  TEMPLATE.md                   copy for new entries
-  token-ledger.tsv              machine-readable token cost per agent per phase
-  EXP-NNN/                      one folder per experiment (bench-results / profile-results / proposals / variants)
+  SUMMARY.md                    maintainers' status table
+  TEMPLATE.md                   copy for a new entry
+  <EXP>/                        one folder per experiment (population/, bench-results/, profile-results/)
+  AGENT-PARITY-EVALS/           standing-rule checks for Claude and Codex
+baselines/profiles/             folded reference profiles of the two drivers
 scripts/
-  build-bench.sh                configure + build perf/bench targets (COMPILER=gcc|clang, HDR_DIR=other checkout)
-  run-bench.sh                  run write + read drivers pinned (BENCH_CPU), save timestamped output + SUMMARY lines
-  run-profile.sh                perf record + report, no sudo (DRIVER=write|read, PROFILE_SECONDS)
-  select.sh                     selection phase: 3 proposers + chair (parallel, Opus 4.8)
-  implement.sh                  implementation phase: 3 variants + best-wins (parallel, Opus 4.8)
-  agent-run.sh                  agent-agnostic shim (AGENT=claude|codex|aider)
-  llm-call.py                   Anthropic API caller + token ledger
+  build-bench.sh                configure and build the drivers and tests (COMPILER, HDR_DIR)
+  run-bench.sh                  run both drivers pinned, print SUMMARY lines (BENCH_CPU, WRITE_ITERATIONS)
+  run-profile.sh                perf record and report, no sudo (DRIVER, PROFILE_SECONDS)
+  mcp-serve.sh                  launcher of the four MCP servers
+  pyroscope.py, pyroscope_mcp.py, topdown_shared.py    profile and TMA helpers
+  fleet-*.sh                    maintainers' harnesses for hosts that are not in this repository
 .claude/
-  CLAUDE.md                     agent instructions (workflow, rules, correctness invariants)
-  program.md                    tiered optimization playbook (Tiers 1–6, bottleneck table)
-  settings.json                 model = opus 4.8, tool permissions
-  skills/
-    optimize.md                 full loop orchestration
-    select.md / chair.md        proposer + chair prompts
-    implement.md                implementer prompt
-    bench.md / profile.md       benchmark + profiling skills
-    review-hdrhistogram.md      ADVERSARIAL upstream-merge review (maintainer M.O.)
-.workspace-memory/
-  MEMORY.md + entries           persistent, sanitized, agent-backend-agnostic
-AGENTS.md                       conventions for agent loops
+  CLAUDE.md                     imports AGENTS.md
+  program.md                    catalogue of techniques and what was tried
+  settings.json                 default model and command allow-list for Claude Code
+  skills/<name>/SKILL.md        optimize, bench, profile, review-hdrhistogram, hdr-reviewer-go, hdr-reviewer-rust
+.agents/skills                  symlink to .claude/skills, where Codex looks
+.codex/config.toml, .mcp.json   MCP servers for Codex and for Claude Code
+.workspace-memory/              maintainer state
 ```
 
 ---
@@ -376,6 +356,7 @@ Not a maintainer (exercise participant, new team member, outside contributor)? R
 without the benchmark fleet or the shared servers.
 
 ```bash
+sudo apt-get install build-essential cmake zlib1g-dev    # Debian/Ubuntu; the build fails without zlib1g-dev
 git clone --recurse-submodules https://github.com/redis-performance/hdr-agent-workspace.git
 cd hdr-agent-workspace
 
@@ -391,8 +372,7 @@ EXP=EXP-<id> TAG=baseline BENCH_CPU=<cpu> scripts/run-bench.sh
 # Profile the write path (8 s sample; needs perf access, see docs/PARTICIPANTS.md)
 EXP=EXP-<id> BENCH_CPU=<cpu> PROFILE_SECONDS=8 scripts/run-profile.sh
 
-# Edit HdrHistogram_c/src/hdr_histogram.c, then re-build / gate / re-bench / re-profile,
-# run the adversarial review, and commit in the submodule on accept.
+# A change is then made and judged as one round of the loop in AGENTS.md (the optimize skill).
 ```
 
 - **How long the benchmark takes.** The write driver times 100 iterations of 400 M records and the
@@ -414,7 +394,7 @@ EXP=EXP-<id> BENCH_CPU=<cpu> PROFILE_SECONDS=8 scripts/run-profile.sh
 - **Reference TMA baselines** for the unmodified drivers, on the shared topdown server under
   `experiment=baseline-2026-12-02`: [docs/BASELINES.md](docs/BASELINES.md).
 - **Experiment ids.** `EXP-NNN`, `M6-NNN`, `GO-EXP-NNN` and `RUST-EXP-NNN` are the maintainers'
-  series; `EXP-001` to `EXP-007` exist. Check `experiments/EXPERIMENTS.md` before taking a number.
+  series; `EXP-001` to `EXP-007` exist (EXP-001 has a log entry but no folder: its raw output was not retained). Check `experiments/EXPERIMENTS.md` before taking a number.
   Participants use `EXP-<initials>-NN` ([docs/PARTICIPANTS.md](docs/PARTICIPANTS.md)).
 
 ---
@@ -422,7 +402,10 @@ EXP=EXP-<id> BENCH_CPU=<cpu> PROFILE_SECONDS=8 scripts/run-profile.sh
 ## Experiments
 
 All logged in [`experiments/EXPERIMENTS.md`](experiments/EXPERIMENTS.md);
-[`experiments/SUMMARY.md`](experiments/SUMMARY.md) is the status source of truth.
+[`experiments/SUMMARY.md`](experiments/SUMMARY.md) is the maintainers' status table.
+
+The counts are of the C optimisation series only (`EXP-NNN` and `M6-NNN`); the Go and Rust
+series (`GO-EXP`, `RUST-EXP`) are in the log and not counted here.
 
 | Status | Count |
 |--------|------:|
@@ -431,57 +414,50 @@ All logged in [`experiments/EXPERIMENTS.md`](experiments/EXPERIMENTS.md);
 | Parked | 0 |
 | In Progress | 2 |
 
+All of these predate the loop in AGENTS.md: they were single-agent experiments, most judged on one
+or two A/B runs, and are kept as historical results
+([what ran before this rule](AGENTS.md#what-ran-before-this-rule)). The four accepted ones are
+merged upstream and are **not** in the pinned baseline, so they are off-limits for new experiments.
+
 - **EXP-002** (ACCEPT) — widen the AVX2 percentile scan 4→16 int64/iter with a vector accumulator:
-  read path **+137% (gcc) / +144% (clang)** on Cascade Lake, percentile results bit-identical.
-  Upstreamed as **[PR #138](https://github.com/HdrHistogram/HdrHistogram_c/pull/138)** (body offers to re-target if the maintainer prefers #137's portable path).
+  read path +137% (gcc) / +144% (clang) on Cascade Lake, one A/B run at two-decimal resolution,
+  percentile results bit-identical. Upstream [#138](https://github.com/HdrHistogram/HdrHistogram_c/pull/138), merged.
 - **EXP-003→004** (ACCEPT) — software prefetch of `counts[]` ahead in the widened scan. Parked after
-  Cascade Lake (gcc +8%, clang flat), then validated on a 2nd µarch (Granite Rapids: **gcc +7.7% /
-  clang +5.7%**) — portable across two µarchs/compilers, clang never regresses. Branch
-  `perf/avx2-scan-prefetch`; follow-up **[PR #139](https://github.com/HdrHistogram/HdrHistogram_c/pull/139)** (stacked on #138).
-- **EXP-007** (ACCEPT) — blocked skip-scan in the `hdr_value_at_percentiles` batch fast path: sum 8
-  counters/block (autovectorizes to AVX2/NEON, no intrinsics), skip blocks that can't reach the target,
-  element-walk only the crossing block. Batch **+134% (2.34×)** on gnr1 (86.8K → 203.4K calls/s) on top
-  of #140, read/write flat, byte-identical. Adversarial review MERGE-READY. **[PR #141](https://github.com/HdrHistogram/HdrHistogram_c/pull/141)** (stacked on #140).
-- **EXP-001** (REJECT) — Tier-1 `counts_index_for` fusion: correct + gcc +5.9% but clang −12.1%,
-  rejected as a portable regression.
+  Cascade Lake (gcc +8%, clang flat), then validated on a second microarchitecture (Granite Rapids:
+  gcc +7.7% / clang +5.7%, three runs each). Upstream [#139](https://github.com/HdrHistogram/HdrHistogram_c/pull/139), merged.
+- **EXP-006** (ACCEPT) — single-pass `hdr_value_at_percentiles`: batch +599% (12,357 → 86,403
+  calls/s, one run). Upstream [#140](https://github.com/HdrHistogram/HdrHistogram_c/pull/140), merged.
+- **EXP-007** (ACCEPT) — blocked skip-scan in the `hdr_value_at_percentiles` batch fast path: batch
+  +134% (2.34×, 86.8K → 203.4K calls/s, two rounds) on a Granite Rapids host on top of #140.
+  Upstream [#141](https://github.com/HdrHistogram/HdrHistogram_c/pull/141), merged.
+- **EXP-001** (REJECT) — manual fusion of `counts_index_for`: gcc +5.9% but clang −12.1%. The raw
+  benchmark output was not retained; the numbers are those of the log entry.
 - **M6-EXP-001** (PROVISIONAL) — portable four-counter blocked percentile scan on Apple M6:
-  preliminary read **about +10%** (0.20 → 0.22 Mq/s), write -0.12%.
-  Paired measurements and cross-compiler validation are pending; the original native
-  comparison changed two flags. Follow [the M6 loop status](experiments/apple-m6/STATUS.md).
+  preliminary read about +10% (0.20 → 0.22 Mq/s), write -0.12%. This commit (`9cf76b1`) is part of
+  the pinned baseline. Paired measurements and cross-compiler validation were never completed.
+  [M6 loop status](experiments/apple-m6/STATUS.md).
 - **M6-002** (REJECT default) — immediate write-prefetch removal helps some hot
   distributions but fails the immutable write target (-0.87%) and regresses a
   supplemental read case. [Detailed results](experiments/apple-m6/M6-002/RESULT.md).
 - **M6-003** (REJECT blanket flags) — O3/native show no robust write gain;
   ThinLTO helps hot writes but regresses low-precision reads.
   [Detailed results](experiments/apple-m6/M6-003/RESULT.md).
-- **M6-004** (IN PROGRESS) — masked-prefix width-32 scan: referee 0.22 -> 0.90
+- **M6-004** (IN PROGRESS, last touched 2026-10) — masked-prefix width-32 scan: referee 0.22 -> 0.90
   Mq/s, write -0.076%; broader controls expose regressions just beyond the prefix.
-  Not accepted; crossing refinement and profiling/cross-compiler checks remain.
-  [Checkpoint](experiments/apple-m6/M6-004/RESULT.md).
+  Not accepted. [Checkpoint](experiments/apple-m6/M6-004/RESULT.md).
 
-The [M6 nine-agent population plan](experiments/apple-m6/population/PLAN.md)
-adds write-first experiments, semantic qualifications and measurement gates;
-it adds no accepted result and leaves the counts above unchanged.
-The [W1/W2 implementation checkpoint](experiments/apple-m6/M6-WRITE-PREP/RESULT.md)
-now includes isolated tested patches and fail-closed measurement safeguards;
-both candidates remain unaccepted; discovery is still pending.
-[Write controls and bounded-pilot tooling](experiments/apple-m6/M6-WRITE-CONTROLS/RESULT.md)
-pass untimed validation and now have complete real pilot evidence.
-The [case-level executor](experiments/apple-m6/M6-WRITE-EXECUTOR/RESULT.md) adds
-strict six-pair qualification/discovery. The
-[first measured qualification](experiments/apple-m6/M6-WRITE-MEASURE/RESULT.md)
-calibrates all 32 controls for each write candidate, but both same-binary A/A
-runs fail the ±1% precision guard on 26/32 controls. Discovery remains blocked;
-no candidate speedup or acceptance is claimed and counts stay unchanged.
-The [bounded longer-kernel retry](experiments/apple-m6/M6-WRITE-MEASURE/RETRY-RESULT.md)
-also fails qualification: after a harness-cap correction, only 18/32 controls
-meet the same A/A precision gate. W1/W2 candidate timing remains pending.
-[W2 refreshed on current C main](experiments/apple-m6/M6-W2-CURRENT/RESULT.md)
-passes correctness and sanitizer checks; a fixed QoS screen still fails to
-stabilize rejection controls, so no speedup or acceptance is claimed.
-Current helper absence is verified and GitHub pushes are working again.
-
-The merged fork PRs above are the baseline this workspace builds on.
+The [M6 nine-agent population plan](experiments/apple-m6/population/PLAN.md) (2026-09-29) is the
+one earlier round with a population and a ballot: six proposals, three rankers, aggregated by
+median rank then rank sum. It was a planning round that chose what to measure next and accepted
+nothing, and it predates the rule in AGENTS.md. Its follow-ups
+([W1/W2 preparation](experiments/apple-m6/M6-WRITE-PREP/RESULT.md),
+[write controls](experiments/apple-m6/M6-WRITE-CONTROLS/RESULT.md),
+[case executor](experiments/apple-m6/M6-WRITE-EXECUTOR/RESULT.md),
+[first measured qualification](experiments/apple-m6/M6-WRITE-MEASURE/RESULT.md),
+[retry](experiments/apple-m6/M6-WRITE-MEASURE/RETRY-RESULT.md),
+[W2 on current main](experiments/apple-m6/M6-W2-CURRENT/RESULT.md)) all stopped at the same
+point: the same-binary A/A runs failed the ±1% precision gate (26 of 32 controls, then 14 of 32
+on the retry), so no candidate was timed and no speedup is claimed.
 
 ---
 
@@ -491,8 +467,8 @@ The merged fork PRs above are the baseline this workspace builds on.
   (fork `fcostaoliveira/HdrHistogram_c`, upstream `HdrHistogram/HdrHistogram_c`).
 - **Rust** — submodule `HdrHistogram_rust/` (fork `fcostaoliveira/HdrHistogram_rust`, upstream
   `HdrHistogram/HdrHistogram_rust`). Optimized: single-pass batch API (**#138 merged**) +
-  chunked skip-scan (**#140 merged**); sparse **PackedHistogram** (#154, open, CI 17/17).
-- **Go** — submodule `hdrhistogram-go/` (upstream `HdrHistogram/hdrhistogram-go`), pinned to **v1.4.0** (`687f303`).
+  chunked skip-scan (**#140 merged**); sparse **PackedHistogram** (#154, open on 2026-12-03).
+- **Go** — submodule `hdrhistogram-go/` (fork `fcostaoliveira/hdrhistogram-go`, upstream `HdrHistogram/hdrhistogram-go`), pinned to upstream **v1.4.0** (`687f303`).
   The #57–#74 fixes and optimizations shipped in **v1.3.0**; sparse **PackedHistogram** (#75), its follow-ups,
   the correctness fixes and the #115–#117 speed-ups shipped in **v1.4.0** (2026-10-08). See
   [GO-MAINTAINER-2026-10-07](experiments/GO-MAINTAINER-2026-10-07/STATUS.md) for open follow-ups.
@@ -502,9 +478,9 @@ Accepted C wins are candidate cross-pollinations into the Rust/Go ports where th
 
 **Cross-port race** — identical-workload baseline of the three **official releases**
 (C v0.11.10, Rust 7.5.4, Go v1.2.0) is in [`experiments/RACE.md`](experiments/RACE.md)
-(drivers in [`race/`](race/)). Headline (gnr1, single core; byte-identical results across ports):
+(drivers in [`race/`](race/)). Headline (a Granite Rapids host, single core; byte-identical results across ports):
 - **Write**: C 409 M/s > Rust 0.86× > Go 0.73×.
-- **Read 1 percentile**: C > Rust (1.39×) > **Go (5.3× behind C)** — Go's iterator-based `ValueAtPercentile` was the biggest gap (Go v1.2.0; v1.3.0 replaced it with a flat scan, and v1.4.0 makes multi-percentile reads 3.4-5.7x faster than v1.3.0: [charts](experiments/GO-BENCH-1.3.0-VS-TIP-186f8b9-2026-10-08)).
+- **Read 1 percentile**: C > Rust (1.39×) > **Go (5.3× behind C)** — Go's iterator-based `ValueAtPercentile` was the biggest gap (Go v1.2.0; v1.3.0 replaced it with a flat scan, and v1.4.0 makes the map multi-percentile read 4.2x to 5.7x faster than v1.3.0: [charts](experiments/GO-BENCH-1.3.0-VS-TIP-186f8b9-2026-10-08)).
 - **Read all 7 (`value_at_percentiles`)**: twist — **C's native batch is the *slowest* (iterator, 81µs), slower than looping its own singular 7×**; Rust has no batch API (7× singular); Go's native batch beats its own singular loop.
 
 ---
@@ -515,8 +491,8 @@ Directly inspired by **AutoKernel: Autonomous GPU Kernel Optimization via Iterat
 Agent-Driven Search** (Jaber & Jaber, arXiv:2603.21331, 2026) — immutable benchmark harness,
 multi-stage correctness before any measurement, git as the experiment ledger, a tiered
 optimization playbook, and bottleneck classification to steer the next experiment. Sibling
-workspace: `ffc-agent-workspace` (float parsing). This one adds an adversarial
-upstream-merge review gate derived from the HdrHistogram_c maintainer's actual review history.
+workspace: `ffc-agent-workspace` (float parsing). This one adds a review step before going
+upstream, derived from the HdrHistogram_c maintainer's review history.
 
 ## References
 
@@ -535,6 +511,6 @@ no new optimization or accepted baseline change is recorded by this audit.
 The [ARM Clang follow-up](experiments/C-ARM-CLANG-SCAN-2026-10-01/RESULTS.md)
 finds a narrow unroll-control candidate: 2.120x full O3 read throughput, unchanged
 write throughput and GCC/x86 code, with a small early-crossing cost. The broad
-refactor was rejected; required Opus review remains blocked by quota. Patch and
-evidence are saved locally; [draft PR #167](https://github.com/HdrHistogram/HdrHistogram_c/pull/167)
-is now open at the user's request. Acceptance counts remain unchanged.
+refactor was rejected. The review step could not run at the time (account quota), and the user
+waived it for this one pull request: [#167](https://github.com/HdrHistogram/HdrHistogram_c/pull/167)
+was opened at the user's request and merged upstream on 2026-10-02. Acceptance counts are unchanged.

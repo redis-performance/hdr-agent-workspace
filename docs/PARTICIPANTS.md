@@ -1,9 +1,11 @@
 # Working here without the fleet
 
 For anyone running an experiment in this workspace who is not a maintainer: an exercise
-participant, a new team member, an outside contributor. It says what you need, what to do when a
-shared service is not available to you, and which maintainer rules do not apply to you.
-[AGENTS.md](../AGENTS.md) still holds for everything else.
+participant, a new team member, an outside contributor. It says what you need, how to measure on
+your own machine, and what to do when a shared service is not available to you.
+[AGENTS.md](../AGENTS.md) holds the rules, and its section
+["The optimization loop"](../AGENTS.md#the-optimization-loop) is the only definition of the loop
+and of the accept rule; this page gives the commands and the measurement method for it.
 
 ## Get the code
 
@@ -16,8 +18,10 @@ remotes are not yours to push to. Nothing is opened upstream unless a maintainer
 
 ## What you need
 
-- A C toolchain and CMake, as in AGENTS.md, and [uv](https://docs.astral.sh/uv/) for the MCP
-  servers ([MCP-SETUP.md](MCP-SETUP.md)).
+- A C toolchain, CMake and the zlib headers
+  (`sudo apt-get install build-essential cmake zlib1g-dev` on Debian or Ubuntu; without
+  `zlib1g-dev` the build fails), and [uv](https://docs.astral.sh/uv/) for the MCP servers
+  ([MCP-SETUP.md](MCP-SETUP.md)).
 - Linux `perf` with counter access for profiles and TMA. Check before you start:
   `cat /proc/sys/kernel/perf_event_paranoid`. At 2 or lower, `scripts/run-profile.sh` and the
   `perf record` below work without root; for TMA use 1 or lower
@@ -27,19 +31,19 @@ remotes are not yours to push to. Nothing is opened upstream unless a maintainer
 - Hardware counters. Most cloud VMs, containers and laptops under a hypervisor do not expose
   them. Apple silicon has its own path in topdown-profiler and is not comparable with Linux TMA.
 
-## Which rules change for you
+## What is different for you
 
-| Maintainer rule | For you |
+| Maintainer sessions | You |
 |---|---|
-| Benchmarks run on the benchmark fleet, never a workstation | Run on the machine you have. State the CPU model, the core you pinned to, and what else was running. A result from an untuned machine can support a decision only with its own measured noise floor (an A/A run of the same binary). |
+| Benchmarks run on the benchmark fleet | Run on the machine you have; this is allowed and expected. State the CPU model, the core you pinned to, and what else was running, and measure the A/A noise floor. |
 | Read the `.workspace-memory` and handoff files at session start | Skip them. They are maintainer state. Read AGENTS.md, the experiment log and the experiment template. |
-| A minimum model for every agent | Use the agent you have, and name it and its version in the report. |
-| Token ledger in each experiment record | Fill it if your agent reports usage; otherwise write "not recorded". |
+| Claude sessions start on the model in `.claude/settings.json` | Use the agent you have, and name it and its version in the brief. |
 
-Everything about method stays: a correctness gate before any measurement, the benchmark harness
-left unedited, repeated and interleaved runs, variance reported, negative results recorded.
+Everything about method is the same: the loop in AGENTS.md, a correctness gate before any
+measurement, the benchmark harness left unedited, repeated and interleaved runs, variance
+reported, negative results recorded.
 
-## The loop, step by step
+## Commands and times
 
 Times are from a dry run on a busy laptop (hybrid x86, efficiency core); an idle machine is
 faster. Budget the benchmark first: an A/A pair plus three interleaved runs per variant is eight
@@ -57,8 +61,11 @@ The build prints two `-Wcalloc-transposed-args` warnings from the test sources w
 they are harmless. `ctest` must report 6 of 6 passed.
 
 **The baseline** is the commit the `HdrHistogram_c` submodule is pinned to
-(`git -C HdrHistogram_c rev-parse --short HEAD`), built on your machine in the same session as the
-candidate. Not a release named in the README, and not a number from another machine.
+(`git -C HdrHistogram_c rev-parse --short HEAD`, `8c4cdcc`), built on your machine in the same
+session as the candidate. Not a release named in the README, and not a number from another
+machine. It is behind upstream: what upstream has merged since, and the workspace's own earlier
+experiments, are off-limits as ideas
+([AGENTS.md](../AGENTS.md#the-pinned-baseline-and-what-is-off-limits)).
 
 **The harness** is `test/hdr_histogram_perf.c` (write) and `test/hdr_percentile_bench.c` (read).
 Never edit them. `scripts/run-bench.sh` runs them unmodified and adds the lines to compare:
@@ -87,10 +94,8 @@ noise floor % = (highest - lowest) / lowest * 100      # write medians; read K q
 ```
 
 Report it per path, with the run count. A candidate difference smaller than the noise floor is
-"no measurable effect on this machine", whatever its sign. The maintainers' thresholds in
-AGENTS.md (accept at +2%, under 1% is noise) only mean something when your floor is below them:
-with a floor above 2% the honest verdicts are *reject* or *park* (inconclusive here, needs a
-quieter machine), never *accept*. The baseline runs of the interleaved series below count as
+"no measurable effect on this machine", whatever its sign. The accept rule in AGENTS.md is stated
+relative to this floor, so a noisy machine cannot produce an accept by luck. The baseline runs of the interleaved series below count as
 further A/A runs: if they spread wider than the first pair, the wider figure is the floor.
 
 ### A noisy or hybrid machine
@@ -114,38 +119,38 @@ The maintainers measure on dedicated servers. On a laptop or a shared box:
 - A pin is not isolation. State what else was running; the A/A floor is what makes the result
   usable.
 
-### One experiment
+### One round
 
-1. **Consult `cpu-perf`** on the actual question (`library_status`, then `ask`) and note the call
-   and what it changed ([PERFORMANCE-MCP.md](PERFORMANCE-MCP.md)). **Hypothesis**: one falsifiable
-   sentence, written before the change.
-2. **Change** a second checkout, so baseline and candidate binaries exist side by side:
+The stages, the vote and the accept rule are in
+[AGENTS.md, "The optimization loop"](../AGENTS.md#the-optimization-loop); the coordinator's
+procedure with every command is the `optimize` skill
+(`.claude/skills/optimize/SKILL.md`). Ask your agent to "run one round of the optimization loop
+on the write path with the optimize skill", or follow the skill by hand. The parts specific to
+measuring on your own machine:
 
-   ```bash
-   git -C HdrHistogram_c worktree add -b exp/<id> "$PWD/../hdr-candidate" HEAD
-   # edit ../hdr-candidate/src/..., then:
-   HDR_DIR="$PWD/../hdr-candidate" scripts/build-bench.sh
-   ```
+- **Two checkouts, side by side**, so baseline and candidate binaries both exist:
 
-   `HDR_DIR` is honoured by `build-bench.sh`, `run-bench.sh` and `run-profile.sh`. In the worktree
-   the optional google-benchmark target is skipped; the two drivers and the tests build.
-3. **Gate**: `ctest --test-dir ../hdr-candidate/build/gcc --output-on-failure`. A failure ends the
-   experiment as a reject; never time broken code. Pointer or index arithmetic also needs the
-   sanitizer build in `.claude/skills/optimize.md`.
-4. **Timed runs**, interleaved, at least three per variant:
+  ```bash
+  git -C HdrHistogram_c worktree add -b exp/<id> "$PWD/../hdr-candidate" HEAD
+  # edit ../hdr-candidate/src/..., then:
+  HDR_DIR="$PWD/../hdr-candidate" scripts/build-bench.sh
+  ctest --test-dir ../hdr-candidate/build/gcc --output-on-failure
+  ```
 
-   ```bash
-   EXP=<id> TAG=r1-A BENCH_CPU=<cpu> BENCH_TIMING=1 scripts/run-bench.sh
-   EXP=<id> TAG=r2-B BENCH_CPU=<cpu> BENCH_TIMING=1 HDR_DIR="$PWD/../hdr-candidate" scripts/run-bench.sh
-   ```
+  `HDR_DIR` is honoured by `build-bench.sh`, `run-bench.sh` and `run-profile.sh`. In the worktree
+  the optional google-benchmark target is skipped; the two drivers and the tests build.
+- **Timed runs**, interleaved, at least two per variant (A B B A):
 
-   Report every run, the median per variant, the difference, and the noise floor beside it.
-5. **Profile and TMA** of both binaries, after the timed runs (next two sections).
-6. **Verdict**: accept, reject or park, with the reason. A rejection is a result. Without a
-   profile the "profile shifted" part of the accept bar cannot be met, so the strongest verdict
-   on a machine without counters is *park*.
-7. **Record** it ([What to hand in](#what-to-hand-in)), and remove the worktree when done:
-   `git -C HdrHistogram_c worktree remove ../hdr-candidate`.
+  ```bash
+  EXP=<id> TAG=r1-A BENCH_CPU=<cpu> BENCH_TIMING=1 scripts/run-bench.sh
+  EXP=<id> TAG=r2-B BENCH_CPU=<cpu> BENCH_TIMING=1 HDR_DIR="$PWD/../hdr-candidate" scripts/run-bench.sh
+  ```
+
+  Report every run, the median per variant, the difference, and the noise floor beside it.
+- **Profile and TMA** of both binaries, after the timed runs (next two sections). Without them
+  the second verification cannot be made, and the strongest verdict is PARK.
+- **Record** it ([What to hand in](#what-to-hand-in)), and remove the worktree when done:
+  `git -C HdrHistogram_c worktree remove ../hdr-candidate`.
 
 ## Profile
 
@@ -248,8 +253,8 @@ still valid with these in the report:
   on both binaries).
 - **TMA**: the tree above with all four categories `unavailable` and the same reason.
 - **Pyroscope** and **shared topdown**: `not pushed: nothing captured`.
-- **Verdict**: from the timed runs and the noise floor alone, and no stronger than *park* for a
-  change that looks like a win (step 6 above).
+- **Verdict**: from the timed runs and the noise floor alone, and no stronger than PARK for a
+  change that looks like a win (step 9 of the loop).
 
 What you can still show, labelled as code generation evidence and not as a profile: that the
 change reached the hot function, from the disassembly of the two timed binaries (the drivers
@@ -315,7 +320,8 @@ scripts/mcp-serve.sh check     # versions, storage, and whether the optional ser
 
 ## What to hand in
 
-- One folder `experiments/<id>/` holding the raw result files (`bench-results/`,
+- One folder `experiments/<id>/` holding the round's `population/` records (`brief.md`,
+  `proposal-<n>.md`, `votes.md`), the raw result files (`bench-results/`,
   `profile-results/`, the TMA database or raw output) and a `README.md` written from
   [the experiment template](../experiments/TEMPLATE.md): the exact commands, the machine, the
   baseline commit, the run count, the noise floor, every run, the result, the profile and TMA
@@ -327,8 +333,8 @@ scripts/mcp-serve.sh check     # versions, storage, and whether the optional ser
 - Do not edit `experiments/SUMMARY.md` or the counts in the README; they track the maintainers'
   accepted baseline.
 
-**Identifier**: `EXP-<your initials>-01`, then `-02`. `EXP-NNN`, `M6-NNN`, `GO-EXP-NNN` and
-`RUST-EXP-NNN` are the maintainers' series; never reuse or continue them. Initials can collide
+**Identifier**: `EXP-<your initials>-01`, then `-02`. `EXP-NNN`, `M6-NNN`, `GO-EXP-NNN`,
+`RUST-EXP-NNN` and `POP-NNN` are the maintainers' series; never reuse or continue them. Initials can collide
 between participants: if `experiments/EXP-<initials>-01` or that label on a shared server already
 exists and is not yours, use your GitHub handle instead (`EXP-<handle>-01`). Use the same
 identifier for the folder, the log entry, the `EXP=` variable and the `experiment=` label.

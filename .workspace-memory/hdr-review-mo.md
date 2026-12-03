@@ -6,7 +6,7 @@ metadata:
 ---
 
 Maintainer: Michael Barker (**@mikeb01**). Derived from the project's commit history + the
-last ~10 PRs. Encoded as the runnable skill `.claude/skills/review-hdrhistogram.md` — run it
+last ~10 PRs. Encoded as the runnable skill `.claude/skills/review-hdrhistogram/SKILL.md` — run it
 on every diff before proposing upstream.
 
 **Review style (what gets merged):**

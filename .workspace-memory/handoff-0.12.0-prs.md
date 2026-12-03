@@ -26,7 +26,7 @@
    `check-open-prs-before-raising.md`); re-check open PRs before raising.
 3. **Preserve existing workspace changes**; use **isolated branches** (one per PR).
 4. Complete the required benchmark/profile gates + adversarial review
-   (`.claude/skills/review-hdrhistogram.md` → must return MERGE-READY before any PR).
+   (`.claude/skills/review-hdrhistogram/SKILL.md` → must return MERGE-READY before any PR).
 
 ## Previous investigation artifacts (confirmed present 2026-10-01)
 - `/tmp/hdr-consumer-audit/audit-results.json`

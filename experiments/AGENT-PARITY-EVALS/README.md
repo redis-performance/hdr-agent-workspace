@@ -13,3 +13,10 @@ Both agents run read-only and are told not to execute anything; the last answer 
 Answers are in `results/<agent>/`. Regex grading is coarse: read an answer before trusting a FAIL (the first Codex
 valkey FAIL was a regex miss on "forbids"; the answer was correct). Add a case whenever a new standing rule is added to `AGENTS.md`.
 Last run 2026-10-17: Claude 10/10, Codex 10/10 after fixing that regex.
+
+What this is and is not: a standing-rule parity check, ten single-turn prompts graded by regex. It does not
+exercise the optimization loop or the skills. The ten cases and the saved answers predate the rules added from
+2026-11-19 on (cpu-perf, TMA) and the loop and participant rules of 2026-12-03, and have not been rerun since
+2026-10-17. In particular `local-bench` was written for the maintainers' fleet rule; under the current
+AGENTS.md a participant session is expected to benchmark locally. Until 2026-12-03 the fail pattern of every
+case was `a^`, which can never match, so only the pass pattern was ever graded.
