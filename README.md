@@ -328,7 +328,8 @@ experiments/
   SUMMARY.md                    maintainers' status table
   TEMPLATE.md                   copy for a new entry
   <EXP>/                        one folder per experiment (population/, bench-results/, profile-results/)
-  AGENT-PARITY-EVALS/           standing-rule checks for Claude and Codex
+  POP-001/                      the first round run under the loop (Codex, REJECT)
+  AGENT-PARITY-EVALS/           rule-recall checks for Claude and Codex (standing rules and the loop)
 baselines/profiles/             folded reference profiles of the two drivers
 scripts/
   build-bench.sh                configure and build the drivers and tests (COMPILER, HDR_DIR)

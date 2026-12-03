@@ -1,0 +1,45 @@
+# HdrHistogram_c benchmark — gcc — 2026-12-03T04:06:27Z
+# hdr commit: 8c4cdcc
+# source status: 1 changed paths
+# host: Linux 7.0.0-44-generic x86_64
+# pinned cpu: 8
+# write driver stopped after 30 iterations (WRITE_ITERATIONS)
+
+## WRITE path — hdr_histogram_perf (hdr_record_value, ops/sec)
+Iteration - 1, ops/sec: 262,333,425.86
+Iteration - 2, ops/sec: 286,692,775.43
+Iteration - 3, ops/sec: 306,118,503.89
+Iteration - 4, ops/sec: 256,297,477.49
+Iteration - 5, ops/sec: 243,660,307.37
+Iteration - 6, ops/sec: 310,831,396.79
+Iteration - 7, ops/sec: 310,068,636.22
+Iteration - 8, ops/sec: 307,808,451.81
+Iteration - 9, ops/sec: 304,605,199.30
+Iteration - 10, ops/sec: 302,950,304.34
+Iteration - 11, ops/sec: 306,290,067.41
+Iteration - 12, ops/sec: 270,017,378.62
+Iteration - 13, ops/sec: 297,300,447.86
+Iteration - 14, ops/sec: 309,948,741.39
+Iteration - 15, ops/sec: 306,699,383.48
+Iteration - 16, ops/sec: 311,328,662.58
+Iteration - 17, ops/sec: 278,578,494.48
+Iteration - 18, ops/sec: 307,974,517.24
+Iteration - 19, ops/sec: 311,057,692.26
+Iteration - 20, ops/sec: 293,543,282.49
+Iteration - 21, ops/sec: 294,334,942.99
+Iteration - 22, ops/sec: 297,013,040.38
+Iteration - 23, ops/sec: 306,027,257.34
+Iteration - 24, ops/sec: 308,134,400.62
+Iteration - 25, ops/sec: 270,170,350.92
+Iteration - 26, ops/sec: 312,911,865.80
+Iteration - 27, ops/sec: 272,133,043.82
+Iteration - 28, ops/sec: 303,685,533.26
+Iteration - 29, ops/sec: 263,797,379.71
+Iteration - 30, ops/sec: 310,676,232.65
+TIMING hdr_histogram_perf real=41.009 user=40.982 sys=0.009
+SUMMARY write: iterations=30 median=304145366 min=243660307 max=312911866 mean=294099640 cv=6.60% (ops/sec)
+
+## READ path — hdr_percentile_bench (hdr_value_at_percentile)
+best: 0.19 M queries/sec  mean: 0.19 M queries/sec  (sink=17401860284404480)
+TIMING hdr_percentile_bench real=123.981 user=123.428 sys=0.068
+SUMMARY read: 23000000 queries in 123.986 s wall = 185.5 K queries/sec (whole process, warm-up included)

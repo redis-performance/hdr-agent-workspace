@@ -1,0 +1,9 @@
+1. **Hypothesis.** Explicitly inlining the normalized counter increment will eliminate an out-of-line call on the GCC `-O2` recording path and raise the CPU 8 `write` median by more than the measured 7.01% A/A noise floor.
+
+2. **Change.** In `HdrHistogram_c/src/hdr_histogram.c`, change `counts_inc_normalised` and `counts_inc_normalised_atomic` from `static void` to `static inline void`. Keep both bodies as written, including the zero-offset fast path, index normalization, write prefetch, and counter update order. Upstream `main` currently declares both helpers `static void`. [Upstream source](https://raw.githubusercontent.com/HdrHistogram/HdrHistogram_c/main/src/hdr_histogram.c)
+
+3. **Expected effect.** If GCC honors the hint, the zero-offset path in `hdr_record_values` should execute the counter updates directly and avoid the call and return. Look for that change in the timed binaries’ disassembly and for a corresponding increase in `hdr_histogram_perf` throughput.
+
+4. **Risk.** GCC may already inline the hot path or may decline the hint. Inlining can also increase code size and register pressure, especially where the atomic helper expands, and those costs could offset the call savings.
+
+5. **How to prove it wrong.** Compare baseline and candidate disassembly first. If the baseline already executes the updates inline, or the candidate retains the call, the proposed mechanism fails. After 6/6 CTests pass, run pinned A/B/B/A on CPU 8. Reject if the write gain is at or below 7.01% or the read regression exceeds 3.78%. For a timing pass, require independent sampling or top-down evidence from the same binaries. If counter access remains unavailable, park the result.

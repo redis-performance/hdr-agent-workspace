@@ -1,0 +1,9 @@
+1. **Hypothesis.** Using one unsigned range check for recorded values will remove a conditional branch from the GCC write hot path and improve the pinned `hdr_histogram_perf` write median by more than the same-session A/A noise floor.
+
+2. **Change.** In `HdrHistogram_c/src/hdr_histogram.c`, replace `value < 0 || h->highest_trackable_value < value` in both `hdr_record_values` and `hdr_record_values_atomic` with `(uint64_t)value > (uint64_t)h->highest_trackable_value`. For a nonnegative configured maximum, negative inputs convert to unsigned values above `INT64_MAX`, and values from zero through the inclusive maximum pass. Keep the subsequent `counts_index` bounds check. Upstream’s corresponding recording helpers still use the two-part range check. [Upstream source](https://github.com/HdrHistogram/HdrHistogram_c/blob/main/src/hdr_histogram.c)
+
+3. **Expected effect.** The valid-input path should execute one comparison and one conditional branch before bucket indexing. Look for the removed branch in the timed GCC binary and higher write throughput on CPU 8.
+
+4. **Risk.** The equivalence depends on the configured maximum being nonnegative. Verify that invariant across supported construction and decode paths before implementing. The removed branch may already be cheap enough that the gain falls within the measured 7.01% write spread.
+
+5. **Falsification.** Verify matching acceptance and histogram state for both recording APIs at `INT64_MIN`, `-1`, zero, the configured maximum and one above it where representable. Require all six CTests to pass before timing. Compare disassembly from the timed binaries and run pinned A/B/B/A measurements. The hypothesis fails if the branch remains or the write gain fails to exceed both the 2% minimum and the same-session noise floor. Apply the read regression gate and require independent profile or TMA evidence before acceptance.
