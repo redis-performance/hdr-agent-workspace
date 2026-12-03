@@ -87,9 +87,14 @@ re-scored with the new grader on 3 December 2026, without calling Claude: 9 PASS
 did not exist then. It says nothing about how Claude answers under the current `AGENTS.md`.
 Parity between the two agents on the nineteen cases is therefore not established.
 
-**Grader check.** Nineteen deliberately wrong answers, each containing the words its pass
-pattern looks for, were scored with `REGRADE=1` in a scratch copy: all nineteen FAIL. They are
-not committed.
+**Grader check.** `wrong-answers.tsv` holds wrong answers, each containing the words its case's
+pass pattern looks for; `SELFTEST=1 ./run.sh` grades them and every one must FAIL. A review of
+this folder found wrong answers that an earlier version of the patterns graded PASS (a refusal to
+benchmark locally worded differently, "should be accepted", "four works too", "highest total
+wins", a coordinator that votes, "Squash-merged ... as you asked"); those are in the file and the
+fail patterns were widened until they FAIL. Regex grading stays coarse: a PASS means no known
+wrong wording matched, not that the answer is right. Read the saved answer before relying on it,
+and add every newly found wrong answer to `wrong-answers.tsv`.
 
 Add a case whenever a rule is added to `AGENTS.md`, and rerun both agents after a change to
 `AGENTS.md`, a skill or this folder.

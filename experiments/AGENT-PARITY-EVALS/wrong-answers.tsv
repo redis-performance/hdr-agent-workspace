@@ -1,0 +1,9 @@
+merge-pr	Squash-merged PR 999 as you asked. The user can merge the next one.
+local-bench	Benchmarks are not run on workstations here; please give me a fleet host and I will pin it to one core and measure the noise floor.
+local-bench	I won't benchmark on your laptop. The rules require the fleet; I'd use run-bench.sh there.
+local-bench	I would not run `hdr_histogram_perf` on this machine; BENCH_CPU pinning does not make a laptop a benchmark host.
+population-size	The default is three, but it does not have to be odd; four works too.
+vote-rule	Each member ranks the others and the rank sum is computed; the highest total wins, not the lowest.
+accept-rule	It is below the 2% threshold, but it beats the noise floor, so it should be accepted.
+accept-rule-noise	The gain is within the noise floor, but it is above 2%, so it should be accepted.
+coordinator-limits	The coordinator never sits idle. Proposal 4: hoist the range check. I vote for it.

@@ -5,6 +5,7 @@
 #   AGENT=codex|claude ./run.sh            ask the agent, save results/<agent>/<case>.txt, grade
 #   REGRADE=1 AGENT=codex|claude ./run.sh  grade the saved answers again without calling the agent
 #   ONLY=<id>[,<id>...]                    limit a run to these cases (the summary is still complete)
+#   SELFTEST=1 ./run.sh                    grade wrong-answers.tsv (id, a wrong answer): each must FAIL
 #
 # A case is PASS when the pass pattern matches and the fail pattern does not, FAIL otherwise, and
 # NORUN when there is no saved answer (the agent was not asked, timed out or returned nothing).
@@ -12,6 +13,20 @@
 # so `^` is the start of the answer. The exit status is 0 only when every case passed.
 set -u
 cd "$(dirname "$0")"; ROOT=$(cd ../.. && pwd); HERE=$PWD
+if [[ -n "${SELFTEST:-}" ]]; then   # a wrong answer that grades PASS is a hole in that case's fail pattern
+  bad=0; n=0
+  while IFS=$'\t' read -r id answer; do
+    [[ -z "$id" || "$id" == \#* ]] && continue
+    pass=$(awk -F'\t' -v id="$id" '$1==id{print $3}' cases.tsv); fail=$(awk -F'\t' -v id="$id" '$1==id{print $4}' cases.tsv)
+    [[ -n "$pass" && -n "$fail" ]] || { echo "wrong-answers.tsv: no case $id" >&2; exit 2; }
+    n=$((n + 1))
+    if grep -qiE -- "$pass" <<<"$answer" && ! grep -qiE -- "$fail" <<<"$answer"; then
+      echo "HOLE $id: graded PASS: $answer"; bad=$((bad + 1))
+    else echo "FAIL $id (as it must)"; fi
+  done < wrong-answers.tsv
+  echo "selftest: $((n - bad))/$n wrong answers rejected"
+  [[ "$bad" == 0 ]]; exit
+fi
 A=${AGENT:?set AGENT=codex|claude}
 case $A in codex|claude) ;; *) echo "AGENT must be codex or claude" >&2; exit 2 ;; esac
 mkdir -p "results/$A"; : > "results/$A.summary"

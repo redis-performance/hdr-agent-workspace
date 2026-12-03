@@ -415,7 +415,11 @@ series (`GO-EXP`, `RUST-EXP`) are in the log and not counted here.
 | Parked | 0 |
 | In Progress | 2 |
 
-All of these predate the loop in AGENTS.md: they were single-agent experiments, most judged on one
+Rounds run under the loop in AGENTS.md are not in this table; they are counted from the log
+entries that link a `population/` folder. One so far: [POP-001](experiments/POP-001/README.md),
+REJECT.
+
+All of the experiments in the table predate the loop in AGENTS.md: they were single-agent experiments, most judged on one
 or two A/B runs, and are kept as historical results
 ([what ran before this rule](AGENTS.md#what-ran-before-this-rule)). The four accepted ones are
 merged upstream and are **not** in the pinned baseline, so they are off-limits for new experiments.

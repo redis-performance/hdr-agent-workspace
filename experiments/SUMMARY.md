@@ -3,7 +3,12 @@
 The maintainers' status table for the C optimisation series (`EXP-NNN`, `M6-NNN`). The Go and Rust
 series are in `EXPERIMENTS.md` and not counted here. Keep the `README.md` counts in sync.
 
-Every entry below predates the optimization loop in [AGENTS.md](../AGENTS.md#the-optimization-loop):
+Rounds run under the optimization loop in [AGENTS.md](../AGENTS.md#the-optimization-loop) are
+counted separately, from the log entries that link a `population/` folder. One so far:
+[POP-001](POP-001/README.md), 2026-12-03, unsigned recording range check, **REJECT** (write −2.18%
+against a 12.83% noise floor; no profile or top-down evidence on that machine).
+
+Every entry in the tables below predates the loop:
 they were single-agent experiments without population records. EXP-002, 004, 006 and 007 are
 merged upstream (#138 to #141) and are **not** in the pinned submodule commit `8c4cdcc`; they are
 off-limits for new experiments. Paragraphs carry the date they were written and are not updated.
