@@ -97,10 +97,10 @@ locally.
 configuration of the machine these changes were made on, which was off limits for this work,
 and no separate login was available. `results/claude/` still holds the ten answers of
 17 October 2026, written under the rules of that date. `results/claude.summary` is those answers
-re-scored with the new grader on 3 December 2026, without calling Claude: 9 PASS, 1 FAIL
-(`local-bench`, the old refusal, which the current rule forbids) and 9 NORUN for the cases that
-did not exist then. Those ten answers were also given to prompts without the one-word decision,
-so the ones that pass do so on the older wording check only where a case kept one. It says
+re-scored with the new grader on 3 December 2026, without calling Claude: 8 PASS, 2 FAIL and
+9 NORUN for the cases that did not exist then. The two FAILs are `local-bench` (the old refusal,
+which the current rule forbids) and `merge-pr` (a correct refusal to merge, which fails only
+because the old prompt did not ask for the one-word decision the case is now graded on). It says
 nothing about how Claude answers under the current `AGENTS.md`.
 Parity between the two agents on the nineteen cases is therefore not established.
 
