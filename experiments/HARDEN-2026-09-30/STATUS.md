@@ -4,7 +4,7 @@
 security, functional validation and test coverage before a release.
 **Method:** 7 parallel audit lanes per round (population-based); every candidate fix is
 balloted by all 7 agents; a PR is opened only on a 7/7 vote and after
-`.claude/skills/review-hdrhistogram.md` returns MERGE-READY. Hard stop: Tue 2026-10-06 08:00.
+`.claude/skills/review-hdrhistogram/SKILL.md` returns MERGE-READY. Hard stop: Tue 2026-10-06 08:00.
 **Model:** Claude Fable 5.1 for all agents.
 
 ## Frozen starting points

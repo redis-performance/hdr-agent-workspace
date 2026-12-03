@@ -743,7 +743,7 @@ characterized, small, workload-dependent cost. Correcting the optim README mitig
 
 ### Tick 29 — 2026-08-26 18:13 UTC — adversarial upstream-merge review of the C write cache
 
-Ran `.claude/skills/review-hdrhistogram.md` against `c-packed-lasthit-cache.patch` (gates in
+Ran `.claude/skills/review-hdrhistogram/SKILL.md` against `c-packed-lasthit-cache.patch` (gates in
 scratch).
 
 **Correctness: CLEAN.** A1 offset-aware ✅ (fast path never reads dense `counts[]`; packed

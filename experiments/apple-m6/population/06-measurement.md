@@ -29,24 +29,24 @@ parser summaries.
   ([multi](../bench.c#L163)). None is an application workload frequency model.
   M6-002's -0.87% referee write result and +25.29% hot correlated result can
   therefore coexist without either being erroneous
-  ([report](../M6-002/RESULT.md#L13)). Input loads, API call boundaries, range,
+  ([report](../M6-002/RESULT.md)). Input loads, API call boundaries, range,
   precision, min/max history, and cache footprint are all possible contributors.
 - **Unchanged source is not an unchanged executable.** Removing prefetch
   produced a reproducible low-precision read regression even though the read
-  source was untouched ([M6-002](../M6-002/RESULT.md#L43)). ThinLTO helped hot
+  source was untouched ([M6-002](../M6-002/RESULT.md)). ThinLTO helped hot
   writes but hurt low-precision reads; those are deployment/linking results,
-  not isolated library-source effects ([M6-003](../M6-003/RESULT.md#L8)). The
+  not isolated library-source effects ([M6-003](../M6-003/RESULT.md)). The
   quartet scan grows from 253 to 461 extracted instructions while retaining
-  vector reductions ([validation](../M6-004/quartet32/VALIDATION.md#L8)). These
+  vector reductions ([validation](../M6-004/quartet32/VALIDATION.md)). These
   observations motivate layout controls, but establish no instruction-cache,
   branch-predictor, IPC, or cache-miss mechanism.
 - **A small passing matrix already selected a regressing scan.** The masked
   prefix improved the original tiny indices 0–9 cases and long scans, yet the
   70-case matrix exposed 16–47% regressions at crossings 16–47
-  ([M6-004](../M6-004/RESULT.md#L76)). That matrix overlapped the failed sampler;
+  ([M6-004](../M6-004/RESULT.md)). That matrix overlapped the failed sampler;
   it is a strong reason to retest the boundaries, not clean confirmation. The
   20-pair write set is a separate confirmation dataset, but its contamination
-  window remains unresolved ([report](../M6-004/RESULT.md#L68)).
+  window remains unresolved ([report](../M6-004/RESULT.md)).
 - **Strict pairing is necessary and already working.** The parser joins by
   case/pair/variant, rejects missing/duplicate rows, and checks equal positive
   operation counts and checksums ([parser](../paired_stats.py#L6)). Tests
@@ -95,7 +95,7 @@ contain generic architecture/environment information, not machine identifiers.
 
 Use a documented cleanup confirmation with a time boundary and verified process
 identity; an old PID or a failed profiling command is not evidence of cleanup
-([checkpoint](../NEXT-RUN.md#L3)). Mark overlapping/unlocatable historical runs
+([checkpoint](../NEXT-RUN.md)). Mark overlapping/unlocatable historical runs
 as screening-only in a new provenance note and create fresh confirmation data.
 Do not erase or relabel the old observations as clean. Start only one benchmark
 at a time, with profiling outside timing sessions.
@@ -105,7 +105,7 @@ frequency and scheduling observations, including the observation interval and
 method. A nominal CPU model, QoS request, cache-line size, or configured maximum
 frequency is not a measurement of effective frequency or core residency.
 If access is unavailable, record `not captured`. The existing trace export has
-no hardware-counter table ([status](../STATUS.md#L31)); do not infer counters
+no hardware-counter table ([status](../STATUS.md)); do not infer counters
 from wall time or sampling. A no-counter run may screen a candidate, while the
 planned mechanism/profile and portable-acceptance gaps remain open.
 
@@ -214,7 +214,7 @@ the layout A/A control is flat and the candidate regression survives both fixed
 layouts, the tested layout explanation loses support. If the benefit disappears
 on a precise referee-equivalent write workload, it remains workload-specific.
 No new O3/native/LTO combination is justified by this diagnostic: that flags
-family already met its stop rule ([M6-003](../M6-003/RESULT.md#L29)).
+family already met its stop rule ([M6-003](../M6-003/RESULT.md)).
 
 ## M3 — sequential survival with independent, bounded confirmation
 
@@ -229,7 +229,7 @@ The smallest useful next population is baseline `8c4cdcc`, existing masked scan
 and isolated batch `1fe058d`. The masked scan is not a new acceptance contender.
 Do not combine singular and batch changes before each earns survival; combining
 winners creates a new candidate requiring renewed tests. Do not add unmeasured
-scan variants while timing is blocked ([queue](../NEXT-RUN.md#L71)).
+scan variants while timing is blocked ([queue](../NEXT-RUN.md)).
 
 | Stage / participant | Minimum matrix and budget | Decision it enables |
 |---|---|---|

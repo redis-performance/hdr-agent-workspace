@@ -3,19 +3,22 @@
 <!-- Maintainers: next free EXP-NNN (check EXPERIMENTS.md and the folders here).
      Participants: EXP-<initials>-NN, see docs/PARTICIPANTS.md. -->
 
-**Target path**: write | read
-**Tier / Technique**: [e.g. Tier 1 — 1a. Fuse counts_index_for]
-**Hypothesis**: [one falsifiable sentence]
+<!-- One round of the loop in AGENTS.md, "The optimization loop". That section defines the stages
+     and the accept rule; this template only lists what the record holds. -->
+
+**Target row**: write | read
+**Idea and evidence**: [what, and the profile / top-down / baseline row that says it matters]
+**Population**: [N members, agent and model of each, and of the coordinator] — records in `population/`
+**Vote**: [median rank and rank sum per proposal, objections, revision rounds, or "no agreement"]
+**Hypothesis of the agreed proposal**: [one falsifiable sentence]
 **Files changed**: `HdrHistogram_c/src/hdr_histogram.c` lines N–M (+ `include/hdr/hdr_histogram.h` if struct)
 **Atomic twin updated**: yes/no — [which variant]
 
-### Step 1: Benchmark (same-session, base vs patch)
-| Path  | Compiler | Before        | After         | Δ%   |
-|-------|----------|---------------|---------------|------|
-| write | gcc      | (ops/sec)     |               |      |
-| write | clang    |               |               |      |
-| read  | gcc      |               |               |      |
-| read  | clang    |               |               |      |
+### Benchmark (same session, interleaved)
+| Row   | Compiler | Baseline median (runs) | Candidate median (runs) | Δ%   | Noise floor % |
+|-------|----------|------------------------|-------------------------|------|---------------|
+| write | gcc      | (ops/sec)              |                         |      |               |
+| read  | gcc      | (K queries/sec)        |                         |      |               |
 
 ### Machine and noise floor
 - CPU model, core type and the logical CPU pinned to; what else was running; governor.
@@ -27,7 +30,7 @@
 UTC time, agent, server version, tools and inputs, findings with source URLs, limits, and what
 it changed (docs/PERFORMANCE-MCP.md). Or the exact connection failure.
 
-### Step 2: Profile (top symbols, after)
+### Second verification: profile (baseline and candidate)
 ```
 perf report excerpt + IPC / branch-miss / cache-miss
 ```
@@ -44,13 +47,8 @@ Pushed: Pyroscope labels / shared topdown run ids, or "not pushed" and the reaso
 - ASan/UBSan: PASS | FAIL | N/A
 - fuzz: PASS | NOT RUN (not codec/layout) | FAIL
 
-### Adversarial review (review-hdrhistogram)
-- Verdict: MERGE-READY | NEEDS WORK — [blocking items if any]
+**Verdict**: ACCEPT / REJECT / PARK / no agreement
+**Reason**: [one or two sentences, with the numbers the rule was applied to]
 
-**Decision**: accept / reject / park
-**Reason**: [one or two sentences]
-**Upstream**: [PR # if opened, or "held — reason"]
-
-### Token cost
-| Phase | Agent | Model | in | out | $ |
-|-------|-------|-------|----|----|---|
+### Before going upstream (maintainer sessions only)
+- Review skill verdict and the path of the saved reviewer output, or "not proposed upstream".

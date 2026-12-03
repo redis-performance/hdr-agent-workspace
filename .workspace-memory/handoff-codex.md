@@ -69,9 +69,9 @@ Supersedes the 2026-10-17 version (that content is folded in below).
   batch API. The user has not said which PR they meant (#4631 or #5024) or whether they want the draft. Nothing may be posted to valkey-io.
 
 ### Agent setup
-- `AGENTS.md` (Codex reads natively), `.claude/CLAUDE.md` imports it, `.workspace-memory/` is shared memory, `scripts/agent-run.sh`
-  shim with `AGENT=claude|codex`. **The Codex backend of the shim has never been run for real**; test it
-  (`AGENT=codex scripts/agent-run.sh <skill>`) before relying on it.
+- `AGENTS.md` (Codex reads natively), `.claude/CLAUDE.md` imports it, `.workspace-memory/` is shared memory. Skills are in
+  `.claude/skills/<name>/SKILL.md` with `.agents/skills` as a symlink, which Codex loads natively
+  (the `scripts/agent-run.sh` shim was removed on 2026-12-03; it had never been run with Codex).
 
 ## Open decisions (the user's, do not decide)
 - C NaN percentile: C returns p100; Java, Rust, Go return the first bucket. Aligning C is its own behaviour-change PR.

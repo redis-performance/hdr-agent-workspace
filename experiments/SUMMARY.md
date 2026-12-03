@@ -1,6 +1,12 @@
 # Experiment Summary — hdr-agent-workspace
 
-Single source of truth for experiment status. Keep `README.md` counts in sync.
+The maintainers' status table for the C optimisation series (`EXP-NNN`, `M6-NNN`). The Go and Rust
+series are in `EXPERIMENTS.md` and not counted here. Keep the `README.md` counts in sync.
+
+Every entry below predates the optimization loop in [AGENTS.md](../AGENTS.md#the-optimization-loop):
+they were single-agent experiments without population records. EXP-002, 004, 006 and 007 are
+merged upstream (#138 to #141) and are **not** in the pinned submodule commit `8c4cdcc`; they are
+off-limits for new experiments. Paragraphs carry the date they were written and are not updated.
 
 **C CPU MCP exploration, 2026-10-17:** [codegen and search audit](CPU-MCP-2026-10-17/README.md)
 on unchanged 0.12.1: 24 compilation outputs show packed SIMD lost/restored with
@@ -43,18 +49,19 @@ the guarded line and passes on PR head `a7bcc7b`. Counts remain unchanged.
 | Parked | 0 |
 | In Progress | 2 |
 
-See `EXPERIMENTS.md` "Prior art" for the merged fork PRs (#134/#135/#136 merged, #133 re-applied
-by maintainer, #137 open) that this workspace builds on.
+See `EXPERIMENTS.md` "Prior art" for the upstream PRs the pinned baseline contains (#134, #135,
+#136, and the maintainer's variant of #133). #137 was merged upstream on 2026-09-18 and is not in
+the pin.
 
 | EXP | Date | Target | Technique | Decision | Δ (target path) | Upstream |
 |-----|------|--------|-----------|----------|-----------------|----------|
-| [001](EXPERIMENTS.md#exp-001--2026-07-01--fuse-counts_index_for-algebraic-cancel-of-sub_bucket_half_count) | 2026-07-01 | write | Tier 1a fuse `counts_index_for` | REJECT | gcc +5.9% / **clang −12.1%** | — |
-| [002](EXPERIMENTS.md#exp-002--2026-07-01--widen-avx2-percentile-scan-to-16-int64iter-vector-accumulator) | 2026-07-01 | read | Tier 5 widen AVX2 scan 4→16/iter | **ACCEPT** | **gcc +137% / clang +144%** | **[#138](https://github.com/HdrHistogram/HdrHistogram_c/pull/138)** |
+| [001](EXPERIMENTS.md#exp-001--2026-07-01--fuse-counts_index_for-algebraic-cancel-of-sub_bucket_half_count) | 2026-07-01 | write | Tier 1a fuse `counts_index_for` | REJECT | gcc +5.9% / **clang −12.1%** (raw output not retained) | — |
+| [002](EXPERIMENTS.md#exp-002--2026-07-01--widen-avx2-percentile-scan-to-16-int64iter-vector-accumulator) | 2026-07-01 | read | Tier 5 widen AVX2 scan 4→16/iter | **ACCEPT** | **gcc +137% / clang +144%** | [#138](https://github.com/HdrHistogram/HdrHistogram_c/pull/138), merged |
 | [003](EXPERIMENTS.md#exp-003--2026-07-01--software-prefetch-counts-ahead-in-the-widened-avx2-scan) | 2026-07-01 | read | Tier 5 SW prefetch counts[] | PARK→**see 004** | gcc +8% / clang flat (Cascade Lake) | — |
-| [004](EXPERIMENTS.md#exp-004--2026-07-01--cross-µarch-validation-of-the-counts-prefetch-promotes-exp-003) | 2026-07-01 | read | prefetch cross-µarch validation (gnr1) | **ACCEPT** | **gcc +8% / clang +6%** (2 µarchs) | **[#139](https://github.com/HdrHistogram/HdrHistogram_c/pull/139)** |
+| [004](EXPERIMENTS.md#exp-004--2026-07-01--cross-µarch-validation-of-the-counts-prefetch-promotes-exp-003) | 2026-07-01 | read | prefetch cross-µarch validation (Granite Rapids) | **ACCEPT** | **gcc +8% / clang +6%** (2 µarchs) | [#139](https://github.com/HdrHistogram/HdrHistogram_c/pull/139), merged |
 | [005](EXPERIMENTS.md#exp-005--2026-07-01--prefetch-distance-sweep-confirms-exp-004s-d64) | 2026-07-01 | read | prefetch distance sweep | CONFIRM | D=64 optimal (plateau) | — (no change) |
-| [006](EXPERIMENTS.md#exp-006--2026-07-02--single-pass-hdr_value_at_percentiles-c-batch) | 2026-07-02 | read batch | single-pass hdr_value_at_percentiles | **ACCEPT** | **+599% (7×)** | **[#140](https://github.com/HdrHistogram/HdrHistogram_c/pull/140)** |
-| [007](EXPERIMENTS.md#exp-007--2026-07-03--blocked-skip-scan-for-hdr_value_at_percentiles-batch) | 2026-07-03 | read batch | blocked skip-scan | **ACCEPT** | **+134% (2.34×)** | **[#141](https://github.com/HdrHistogram/HdrHistogram_c/pull/141)** |
+| [006](EXPERIMENTS.md#exp-006--2026-07-02--single-pass-hdr_value_at_percentiles-c-batch) | 2026-07-02 | read batch | single-pass hdr_value_at_percentiles | **ACCEPT** | **+599% (7×)** | [#140](https://github.com/HdrHistogram/HdrHistogram_c/pull/140), merged |
+| [007](EXPERIMENTS.md#exp-007--2026-07-03--blocked-skip-scan-for-hdr_value_at_percentiles-batch) | 2026-07-03 | read batch | blocked skip-scan | **ACCEPT** | **+134% (2.34×)** | [#141](https://github.com/HdrHistogram/HdrHistogram_c/pull/141), merged |
 | [M6-001](apple-m6/STATUS.md) | 2026-09-29 | read | four-counter blocked scalar scan | **PROVISIONAL** | about +10%, rounded single-pair result | upstream #137 strategy; fuller validation pending |
 | [M6-002](apple-m6/M6-002/RESULT.md) | 2026-09-29 | write | immediate prefetch removal | **REJECT** | referee -0.87%; workload-dependent gains | experiment branch only |
 | [M6-003](apple-m6/M6-003/RESULT.md) | 2026-09-29 | write | isolated compiler options | **REJECT** | LTO hot writes +38–47%, some reads -11–13%; O3/native no gain | no source change |
@@ -148,7 +155,7 @@ tests total). No pilots or performance results; acceptance counts unchanged.
 with 40 synthetic/unit tests passing. Sampler exit143 confirmed; helper cleanup
 still open. No measured gain or acceptance; counts unchanged.
 
-## Upstream campaign status — 2026-09-21
+## Upstream campaign status — 2026-09-21 (historical; every PR named here has since merged)
 C: 11 merged, 11 open, 1 closed. main = 1343a18.
 Merged this window: #147, #148, #153, #137 (+#152 CI). Opened: #155, #156, #157.
 All 11 open PRs green and behind-0. Recommended order: #154 -> #156 -> #157 -> #155 -> #149

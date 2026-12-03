@@ -22,6 +22,6 @@ known/tracked item as if new wastes review effort and reads as not having done t
 - `git branch -r` / `git ls-remote --heads upstream 'fix/*'` and diff candidate branches vs `upstream/main`.
 Map each finding to any existing PR/issue/branch and its author. Report only genuinely
 un-tracked residuals; for tracked ones, say "already covered by #NNN" instead of re-raising.
-Note that `fcostaoliveira`, `filipecosta90`, and `filipe@redis.com` are all the user.
+Note that the GitHub accounts `fcostaoliveira` and `filipecosta90` are both the user.
 
 See [[hdr-upstream-prs]] for the PR list and the `GH_TOKEN=` fallback pattern.

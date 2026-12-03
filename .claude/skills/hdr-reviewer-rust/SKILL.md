@@ -1,3 +1,8 @@
+---
+name: hdr-reviewer-rust
+description: Adversarial review of a change to HdrHistogram/HdrHistogram_rust (the hdrhistogram crate), modelled on its maintainer's merged-PR history. Use before a Rust pull request is opened.
+---
+
 # Skill: hdr-reviewer-rust (adversarial review — HdrHistogram_rust)
 
 Adversarially review a change to **HdrHistogram/HdrHistogram_rust** (the `hdrhistogram` crate) the

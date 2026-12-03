@@ -5,7 +5,7 @@ perf: keep count<0 check off the single-value record hot path
  src/hdr_histogram.c | 52 ++++++++++++++++++++++++++++++++++------------------
  1 file changed, 34 insertions(+), 18 deletions(-)
 commit d21d0843b492023077553b3eba26b3efa16c15f5
-Author: fcostaoliveira <filipe@redis.com>
+Author: fcostaoliveira <address removed>
 Date:   Thu Oct 1 07:47:15 2026 +0100
 
     perf: keep count<0 check off the single-value record hot path

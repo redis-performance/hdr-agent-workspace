@@ -8,6 +8,8 @@ metadata:
 Do not run builds, test suites, fuzzers or benchmarks on the maintainer's own laptop. Any check that needs real compute
 or a timing goes to the OSS benchmark fleet.
 
+**Scope:** maintainer sessions only. Participants benchmark on their own machine (AGENTS.md, top).
+
 **Why:** the user said so on 2026-10-02, mid-way through the 0.12.0 release comparison, after a full Node.js build, several
 Redis/Valkey/memtier builds and test runs, and the start of a benchmark matrix had already run on it. It is an interactive
 machine (browser, calls) and a noisy and unfair benchmark host.

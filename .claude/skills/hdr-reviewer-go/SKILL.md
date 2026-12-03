@@ -1,3 +1,8 @@
+---
+name: hdr-reviewer-go
+description: Adversarial review of a change to HdrHistogram/hdrhistogram-go, modelled on its maintainers' merged-PR history. Use before a Go pull request is opened or merged.
+---
+
 # Skill: hdr-reviewer-go (adversarial review — hdrhistogram-go)
 
 Adversarially review a change to **HdrHistogram/hdrhistogram-go** the way its actual

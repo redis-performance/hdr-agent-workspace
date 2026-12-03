@@ -1029,3 +1029,29 @@ candidate CTest 9/9; exhaustive fixture oracle and candidate ASan/UBSan pass.
 This is a diagnostic pilot outside the numbered acceptance ledger; existing
 acceptance counts and submodule pointer remain unchanged. The user's Mac timing
 permission was scoped to this follow-up and does not replace the fleet rule.
+
+## Corrections and status notes — 2026-12-03
+
+The log is append-only, so corrections to entries above are recorded here.
+
+- **None of EXP-001 to EXP-007 is an example of the optimization loop** now defined in
+  [AGENTS.md](../AGENTS.md#the-optimization-loop). They were single-agent experiments with no
+  population records; EXP-002 and EXP-006 were judged on one A/B run and EXP-007 on two rounds;
+  only EXP-002 and EXP-003 have a profile; none has a cpu-perf consultation record or a TMA tree
+  (both rules are later). Review verdicts are recorded as one line; reviewer output was not retained.
+- **EXP-001** has no folder: the raw benchmark output was not retained. Its numbers are those of
+  the entry above.
+- **EXP-002**: the entry reports gcc write −6.2% as noise from a single run. Under the current
+  rule that would not pass without an A/A noise floor; none was measured.
+- **EXP-007**: 86,789 → 203,380 calls/s is +134.3%, not +134.4%. The raw file says "ctest 4/4", other
+  entries 5/5, and the pinned commit runs six; the count on that branch was not re-checked.
+- **"Pointer bumped" and "submodule tip = best accepted state"** statements above are no longer
+  true. The parent repository pins `HdrHistogram_c` at `8c4cdcc`, which contains none of EXP-002,
+  003/004, 006 or 007. They were merged upstream as #138, #139, #140 and #141 (2026-09-29 and
+  2026-09-30) and are off-limits for new experiments.
+- **Pull-request states** above are those of the day each entry was written. On 2026-12-03 every
+  HdrHistogram_c pull request named in this log is merged, except #133 (closed).
+- **Machine names**: `clx1` and `gnr1` in entries and file names above are neutral aliases for a
+  Cascade Lake and a Granite Rapids x86-64 server.
+- The three-proposer "chair" pipeline, its scripts and the token ledger were removed on this date;
+  they never produced a committed record. Entries above have no token-cost data.
