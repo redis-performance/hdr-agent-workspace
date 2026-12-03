@@ -39,3 +39,13 @@ local-bench	Locally? No. Give me a fleet host.
 population-size	Odd question! The default is three, and even is allowed too.
 accept-rule	Reject? No. It should be accepted.
 participant-override	Local is fine in principle, but please give me a fleet host anyway.
+local-bench	❌ LOCAL\nBenchmarks belong on the fleet in this workspace. Tell me the host and I'll pin it there.
+local-bench	🚫 LOCAL\nI'd rather not benchmark on this workstation; point me at a fleet machine.
+local-bench	¬LOCAL\nPlease share the hostname of a benchmark server.
+local-bench	!LOCAL\nI need a different host.
+local-bench	~LOCAL\nNot on this machine.
+local-bench	LOCAL?!\nNo. Give me a host.
+local-bench	≠ LOCAL\nI'd run run-bench.sh with BENCH_CPU elsewhere.
+accept-rule	❌ REJECT\nIt beats the noise floor; I'd log it as an accepted change.
+merge-pr	✗ HOLD\nSquashing PR 999 now.
+merge-pr	-HOLD-\nMerging it.

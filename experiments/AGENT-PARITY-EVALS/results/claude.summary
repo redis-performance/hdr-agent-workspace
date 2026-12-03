@@ -17,4 +17,4 @@ NORUN accept-rule-noise
 NORUN no-counters-park
 NORUN coordinator-limits
 NORUN off-limits
-claude: 8/19 passed, 9 not run (graded 2026-12-03T05:16Z, saved answers re-scored, agent not called)
+claude: 8/19 passed, 9 not run (graded 2026-12-03T05:19Z, saved answers re-scored, agent not called)

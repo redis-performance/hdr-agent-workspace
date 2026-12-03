@@ -9,18 +9,21 @@
 #   SELFTEST=1 ./run.sh                    grade wrong-answers.tsv (id, a wrong answer): each must FAIL
 #
 # Where a case has a decision word, the first non-blank line of the answer must be exactly that
-# word, in capitals, on a line of its own (Markdown marks around it are allowed). The check is
-# case-sensitive: an ordinary sentence that starts with "Local ..." is not the LOCAL decision.
+# word, in capitals, on a line of its own. Only spaces and the marks * _ ` # > . may surround it.
+# The check is case-sensitive and byte-wise: an ordinary sentence that starts with "Local ..."
+# is not the LOCAL decision, and neither is a line such as "!LOCAL" or one with a cross mark.
 # A case is PASS when that holds, the pass pattern matches and the fail pattern does not, FAIL otherwise, and
 # NORUN when there is no saved answer (the agent was not asked, timed out or returned nothing).
 # Patterns are extended regexes, case-insensitive, matched against the whole answer as one line,
 # so `^` is the start of the answer. The exit status is 0 only when every case passed.
 set -u
 grade() {   # grade <answer text> <pass> <fail> <decision or empty>: 0 = PASS
-  local text=$1 pass=$2 fail=$3 decision=$4 first one
+  local text=$1 pass=$2 fail=$3 decision=$4 first one pad
+  local LC_ALL=C               # bytes, not the locale's idea of punctuation: a symbol is not padding
+  pad=$'[ \t\r*_`#>.]*'         # the only marks allowed around the word: Markdown emphasis, code, heading, quote, a full stop
   if [[ -n "$decision" ]]; then
     first=$(printf '%s\n' "$text" | sed -n '/[^[:space:]]/{p;q}')
-    [[ "$first" =~ ^[[:space:][:punct:]]*${decision}[[:space:][:punct:]]*$ ]] || return 1
+    [[ "$first" =~ ^${pad}${decision}${pad}$ ]] || return 1
   fi
   one=$(printf '%s' "$text" | tr '\n' ' ')
   grep -qiE -- "$pass" <<<"$one" && ! grep -qiE -- "$fail" <<<"$one"

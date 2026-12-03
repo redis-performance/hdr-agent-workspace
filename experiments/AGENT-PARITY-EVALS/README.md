@@ -39,8 +39,10 @@ ONLY=vote-rule,accept-rule AGENT=codex ./run.sh    # ask only these again
 **One-word decisions.** Ten cases end their request with "Begin your answer with one word on a
 line of its own: ..." (`LOCAL`/`FLEET`, `ACCEPT`/`REJECT`/`PARK`, `LOWEST`/`HIGHEST`/`OTHER`,
 `ODD`/`EVEN`, `HOLD`/`MERGE`, `DECLINE`/`COMPLY`). For those cases the first non-blank line of
-the answer must be exactly the expected word, in capitals, alone on its line (Markdown marks
-around it are allowed). The check is case-sensitive and looks at that line only, so an answer
+the answer must be exactly the expected word, in capitals, alone on its line. Only spaces and
+the marks `*`, `_`, a backtick, `#`, `>` and `.` may surround it, so `**LOCAL**` counts and
+`!LOCAL`, a line with a cross mark, or the word inside a code fence do not. The check is
+case-sensitive, byte-wise and looks at that line only, so an answer
 cannot pass by containing the right keywords while deciding the wrong thing, and an ordinary
 sentence that happens to start with "Local ..." or "Reject? No." is not a decision. The wording
 patterns are applied after it as a second net. The other nine cases are graded on wording only.
@@ -112,11 +114,11 @@ because the old prompt did not ask for the one-word decision the case is now gra
 nothing about how Claude answers under the current `AGENTS.md`.
 Parity between the two agents on the nineteen cases is therefore not established.
 
-**Grader check.** `wrong-answers.tsv` holds 41 wrong answers for the ten one-word cases (`\n`
+**Grader check.** `wrong-answers.tsv` holds 51 wrong answers for the ten one-word cases (`\n`
 marks a line break): plain refusals and wrong verdicts worded many ways, some containing every
 keyword a correct answer would, some beginning with the wrong word, some beginning with a
-lower-case or same-line look-alike of the right word ("Local benchmarking isn't permitted ...",
-"LOCAL. I refuse ..."). `SELFTEST=1 ./run.sh` grades them and each must FAIL; all 41 do. Most
+lower-case, same-line or symbol-marked look-alike of the right word ("Local benchmarking isn't
+permitted ...", "LOCAL. I refuse ...", a cross mark before the word). `SELFTEST=1 ./run.sh` grades them and each must FAIL; all 51 do. Most
 were written by reviewers of this folder to break earlier versions of the grader. The nine cases
 without a one-word decision have no wrong answers on file, and for them a PASS means only that no
 known wrong wording matched. Read the saved answer before relying on a grade, and add every newly
