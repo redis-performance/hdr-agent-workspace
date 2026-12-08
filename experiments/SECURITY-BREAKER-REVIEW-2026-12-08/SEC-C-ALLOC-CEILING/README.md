@@ -1,6 +1,6 @@
 # SEC-C-ALLOC-CEILING — C (HdrHistogram_c): C4
 
-Status: **NOT STARTED** (created 2026-12-08 from the security breaker review).
+Status: **ISSUE FILED** — HdrHistogram/HdrHistogram_c issue #190 (created 2026-12-08 from the security breaker review).
 Finding source: [../SECURITY-BREAKER-REVIEW-2026-12-08/README.md](../SECURITY-BREAKER-REVIEW-2026-12-08/README.md) and [../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md](../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md) — C4, severity INFO (bounded DoS).
 
 ## Finding

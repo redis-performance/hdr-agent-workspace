@@ -4,7 +4,7 @@
   four-port review (C/Go/Rust/Java) with PoCs; findings G1-G3 (Go), C1-C4 (C), R1 (Rust), J1-J5 (Java)
   plus a cross-port API/error parity table. Each work item has its own experiment dir, indexed in
   [WORK-ITEMS.md](../experiments/SECURITY-BREAKER-REVIEW-2026-12-08/WORK-ITEMS.md) (SEC-GO-*, SEC-C-*,
-  SEC-RUST-*, SEC-JAVA-*, SEC-PARITY-DECISIONS), all NOT STARTED; nothing filed upstream.
+  SEC-RUST-*, SEC-JAVA-*, SEC-PARITY-DECISIONS), all NOT STARTED; the four C findings are filed upstream as HdrHistogram/HdrHistogram_c issues #187 (C1), #188 (C2), #189 (C3), #190 (C4); Go/Rust/Java findings not yet filed.
 
 - [CPU MCP codegen and search audit 2026-10-17](../experiments/CPU-MCP-2026-10-17/README.md) —
   unchanged C 0.12.1: 24 compilation outputs; packed scan SIMD depends on unrolling;

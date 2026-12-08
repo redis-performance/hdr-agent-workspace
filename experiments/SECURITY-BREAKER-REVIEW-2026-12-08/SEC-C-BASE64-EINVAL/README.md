@@ -1,6 +1,6 @@
 # SEC-C-BASE64-EINVAL — C (HdrHistogram_c): C2
 
-Status: **NOT STARTED** (created 2026-12-08 from the security breaker review).
+Status: **ISSUE FILED** — HdrHistogram/HdrHistogram_c issue #188 (created 2026-12-08 from the security breaker review).
 Finding source: [../SECURITY-BREAKER-REVIEW-2026-12-08/README.md](../SECURITY-BREAKER-REVIEW-2026-12-08/README.md) and [../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md](../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md) — C2, severity LOW.
 
 ## Finding

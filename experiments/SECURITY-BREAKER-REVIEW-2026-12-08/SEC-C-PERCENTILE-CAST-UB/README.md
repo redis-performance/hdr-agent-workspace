@@ -1,6 +1,6 @@
 # SEC-C-PERCENTILE-CAST-UB — C (HdrHistogram_c): C1
 
-Status: **NOT STARTED** (created 2026-12-08 from the security breaker review).
+Status: **ISSUE FILED** — HdrHistogram/HdrHistogram_c issue #187 (created 2026-12-08 from the security breaker review).
 Finding source: [../SECURITY-BREAKER-REVIEW-2026-12-08/README.md](../SECURITY-BREAKER-REVIEW-2026-12-08/README.md) and [../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md](../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md) — C1, severity MEDIUM (UB).
 
 ## Finding
