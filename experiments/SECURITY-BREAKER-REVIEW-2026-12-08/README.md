@@ -9,7 +9,10 @@ against the submodule via a `replace` directive).
 
 Bases reviewed: C submodule checkout `489c541` (packed-histogram branch; the
 decode hardening there matches upstream 0.12.x — spot-checked against the
-merged fixes listed below), Go `01939f5` (post-v1.4.0 master), Rust fork master.
+merged fixes listed below), Go `01939f5` (post-v1.4.0 master), Rust fork master,
+Java upstream `HdrHistogram/HdrHistogram` `de84b0a` (2.2.3-SNAPSHOT) — see
+[JAVA.md](JAVA.md) for the Java findings (J1–J5, all PoC-reproduced) and the
+four-port API/error parity table.
 Open upstream issues/PRs were checked first (C: #132 #124 #95 #39; Go: #118 #32
 #28 #24, PR #119 #23; Rust: #38 #92 #41 …) — none cover the findings below, so
 none of these are duplicates of in-flight work. Nothing was filed upstream; per
