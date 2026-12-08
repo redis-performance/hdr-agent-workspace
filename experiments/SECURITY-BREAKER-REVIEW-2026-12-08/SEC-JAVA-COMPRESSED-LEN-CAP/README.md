@@ -1,6 +1,6 @@
 # SEC-JAVA-COMPRESSED-LEN-CAP — Java (HdrHistogram): J5
 
-Status: **NOT STARTED** (created 2026-12-08 from the security breaker review).
+Status: **already in flight: HdrHistogram/HdrHistogram PR #227 (CVE-2026-14683: rejects negative / > remaining compressed length) — no new issue filed** (https://github.com/HdrHistogram/HdrHistogram/pull/227).
 Finding source: [../SECURITY-BREAKER-REVIEW-2026-12-08/README.md](../SECURITY-BREAKER-REVIEW-2026-12-08/README.md) and [../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md](../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md) — J5, severity LOW.
 
 ## Finding

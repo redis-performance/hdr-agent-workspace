@@ -1,6 +1,6 @@
 # SEC-GO-ZIPBOMB-BOUND — Go (hdrhistogram-go): G3
 
-Status: **NOT STARTED** (created 2026-12-08 from the security breaker review).
+Status: **HdrHistogram/hdrhistogram-go issue #121** (https://github.com/HdrHistogram/hdrhistogram-go/issues/121).
 Finding source: [../SECURITY-BREAKER-REVIEW-2026-12-08/README.md](../SECURITY-BREAKER-REVIEW-2026-12-08/README.md) and [../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md](../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md) — G3, severity HIGH (memory DoS).
 
 ## Finding

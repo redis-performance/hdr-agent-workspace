@@ -1,6 +1,6 @@
 # SEC-JAVA-NORMOFFSET — Java (HdrHistogram): J4
 
-Status: **NOT STARTED** (created 2026-12-08 from the security breaker review).
+Status: **HdrHistogram/HdrHistogram issue #234** (https://github.com/HdrHistogram/HdrHistogram/issues/234).
 Finding source: [../SECURITY-BREAKER-REVIEW-2026-12-08/README.md](../SECURITY-BREAKER-REVIEW-2026-12-08/README.md) and [../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md](../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md) — J4, severity MEDIUM.
 
 ## Finding

@@ -1,6 +1,6 @@
 # SEC-GO-MININT64-ZERORUN — Go (hdrhistogram-go): G1 + G2
 
-Status: **NOT STARTED** (created 2026-12-08 from the security breaker review).
+Status: **HdrHistogram/hdrhistogram-go issue #120** (https://github.com/HdrHistogram/hdrhistogram-go/issues/120).
 Finding source: [../SECURITY-BREAKER-REVIEW-2026-12-08/README.md](../SECURITY-BREAKER-REVIEW-2026-12-08/README.md) and [../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md](../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md) — G1 + G2, severity HIGH (panic) / MEDIUM (silent mis-decode).
 
 ## Finding

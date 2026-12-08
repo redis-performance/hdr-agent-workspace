@@ -1,6 +1,6 @@
 # SEC-RUST-PAYLOAD-CAP — Rust (HdrHistogram_rust): R1
 
-Status: **NOT STARTED** (created 2026-12-08 from the security breaker review).
+Status: **already in flight: HdrHistogram/HdrHistogram_rust PR #164 (rejects over-long payloads before allocating + fixes the i64::MIN zero-run overflow) — no new issue filed** (https://github.com/HdrHistogram/HdrHistogram_rust/pull/164).
 Finding source: [../SECURITY-BREAKER-REVIEW-2026-12-08/README.md](../SECURITY-BREAKER-REVIEW-2026-12-08/README.md) and [../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md](../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md) — R1, severity LOW.
 
 ## Finding

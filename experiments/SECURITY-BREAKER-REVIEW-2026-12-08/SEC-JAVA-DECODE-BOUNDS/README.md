@@ -1,6 +1,6 @@
 # SEC-JAVA-DECODE-BOUNDS — Java (HdrHistogram): J1 + J2
 
-Status: **NOT STARTED** (created 2026-12-08 from the security breaker review).
+Status: **HdrHistogram/HdrHistogram issue #232** (https://github.com/HdrHistogram/HdrHistogram/issues/232).
 Finding source: [../SECURITY-BREAKER-REVIEW-2026-12-08/README.md](../SECURITY-BREAKER-REVIEW-2026-12-08/README.md) and [../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md](../SECURITY-BREAKER-REVIEW-2026-12-08/JAVA.md) — J1 + J2, severity HIGH (AIOOBE DoS) / MEDIUM (silent negative count).
 
 ## Finding
