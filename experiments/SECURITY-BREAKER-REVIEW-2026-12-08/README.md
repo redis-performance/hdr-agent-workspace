@@ -186,3 +186,30 @@ Each item now has its own experiment directory — see [WORK-ITEMS.md](WORK-ITEM
 2. C: fix C1 (clamp before cast) + test; C2 (check from_base_64); C3
    (avail_out check). Small, independent PRs.
 3. Rust: R1 cap. Optional.
+
+## Consumer impact — Redis (checked 2026-12-08 against redis/redis main)
+
+Redis vendors a **core-only** flattened copy: `deps/hdr_histogram/` ships
+`hdr_histogram.c`, `hdr_histogram.h`, `hdr_redis_malloc.h` only — no
+`hdr_histogram_log.c`, no `hdr_encoding.c`, no packed. `grep` over `src/` shows
+no `hdr_decode*` / `hdr_log_read` / `hdr_base64*` / `hdr_packed*` calls; the
+one `hdr_iter_log_init` (latency.c:456) is the *logarithmic iterator*, not a
+log decoder. The server builds its latency histogram in-process:
+`updateCommandLatencyHistogram` (server.c:4015) clamps the measured duration to
+[1, 1e9] and calls `hdr_init(1, 1000000000, 2)` (~2,944 counts ≈ 23 KB, fixed)
++ `hdr_record_value` per sampled command; `INFO latencystats` reads via
+`hdr_value_at_percentiles` (server.c:6453), redis-cli/benchmark via
+`hdr_value_at_percentile`.
+
+So of the four C findings:
+
+- **C2, C3 — not present in Redis at all**: base64/inflate code is not vendored,
+  no decode call exists. Zero impact. (Valkey is the same shape.)
+- **C4 — unreachable**: the decode-driven allocation amplification needs a
+  decode; Redis never decodes, and its `hdr_init` geometry is a constant ~23 KB.
+- **C1 — the only Redis-reachable API** (`hdr_value_at_percentile(s)`), but the
+  UB cast needs `total_count` ≈ 2^63; Redis adds 1 per event with percentiles
+  from a fixed constant list, so it is not practically triggerable (and the
+  percentile argument is never network-controlled in the server). Still worth
+  fixing upstream for consumers that decode untrusted blobs (memtier logs etc.);
+  Redis picks it up on the next vendor refresh.
