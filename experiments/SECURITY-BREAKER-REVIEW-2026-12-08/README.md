@@ -178,6 +178,8 @@ rejected.
 
 ## Suggested next steps (user's call — nothing filed)
 
+Each item now has its own experiment directory — see [WORK-ITEMS.md](WORK-ITEMS.md):
+
 1. Go: fix G1+G2 (one guard, two fill loops) + regression tests; fix G3 with a
    bounded reader. Single PR, fuzz corpus already exists
    (`hdr_encoding_fuzz_test.go`, `packed_fuzz_test.go` — add the 9×`ff` seeds).
